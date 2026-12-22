@@ -1,0 +1,120 @@
+# Rattle Libraries
+
+![Rattle](https://img.shields.io/badge/language-Rattle%20(Rust%20dialect)-orange)
+![Status](https://img.shields.io/badge/status-logic%20tested%20with%20rustc-blue)
+![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
+New libraries for the [Rattle language](https://github.com/anthropics/rattle)
+(Anthropic's Rust-like, dependently-typed, verified systems language — a
+research preview), built to fill the gaps that block writing a Discord bot:
+Rattle's standard library has TCP/UDP sockets, threads and files, but no
+JSON, HTTP, WebSocket, or TLS.
+
+By **Its2Pawan** — https://github.com/Its2Pawan
+
+## Honest status — read this first
+
+- Every library's **logic is real and tested**: the code is written in
+  Rattle's Rust dialect (`.rs` files, std only, zero external crates) and
+  the exact same source compiles and passes unit tests with plain
+  `rustc --test`. Run `./run-tests.sh` to see it.
+- **Nothing here has been compiled or verified with the Rattle compiler.**
+  Building that compiler takes roughly 4–6 hours on 12 cores with 32 GiB
+  RAM, which this environment does not have. When a compiler is available,
+  each crate already ships a `BUILD.bazel` with a `rattle_library` rule so
+  it can drop into a Rattle monorepo.
+- **TLS is design-only.** Writing cryptography from scratch would be
+  irresponsible, so `rattle-tls` contains an interface, a placeholder that
+  always errors, and a design document for an FFI backend (rustls shims
+  preferred, OpenSSL alternative). There is no fake TLS code.
+- Rattle itself is a research preview: not maintained, not security
+  audited, with known holes. Do not use any of this in production.
+
+## Libraries
+
+| Library | What it does | Tests (rustc) | Rattle-verified? |
+|---|---|---|---|
+| [rattle-json](rattle-json/) | Full JSON parser + serializer: order-preserved objects, number string preservation, escapes, `\uXXXX` + surrogate pairs, depth limit, positioned errors, pretty printing | 28 pass | No |
+| [rattle-http](rattle-http/) | HTTP/1.1 request builder + response parser (Content-Length + chunked), URL parser, percent/query codecs, CRLF-injection guard | 33 pass | No |
+| [rattle-websocket](rattle-websocket/) | RFC 6455 frame encode/decode (client masking, fragmentation, ping/pong/close, 126/127 lengths), handshake accept key, own SHA-1 + Base64 (handshake only, not security crypto) | 33 pass | No |
+| [rattle-discord](rattle-discord/) | Discord protocol logic: gateway opcodes/intents, Identify/Heartbeat/Resume payloads, event envelope parser, REST request builder, rate-limit tracker, snowflakes, message/embed builders | 23 pass | No |
+| [rattle-tls](rattle-tls/) | **Design only.** `TlsStream` trait, config, hostname validation, FFI backend plan. No TLS implementation | 9 pass (interface) | No |
+
+Total: **126 tests passing** with rustc 1.75, std only.
+
+## How a Discord bot would fit together
+
+```
+                        Discord
+              ┌───────────────────────────┐
+              │  Gateway (wss)   REST API │
+              └──────▲──────────────▲─────┘
+                     │              │
+              TLS layer (rattle-tls design → rustls/OpenSSL FFI)   ← not built yet
+                     │              │
+        rattle-websocket      rattle-http
+        (frames, handshake)   (request build / response parse)
+                     │              │
+                     └──────┬───────┘
+                     rattle-discord
+              (opcodes, intents, payloads,
+               envelope parse, rate limits,
+               embeds, snowflakes)
+                            │
+                     rattle-json
+              (parse gateway events, build payloads)
+
+        Transport: Rattle std TCP sockets (already in std)
+```
+
+The protocol logic layers (JSON → HTTP/WebSocket → Discord) are written and
+tested. The missing piece for a real connection is TLS, because Discord
+only speaks `https://` and `wss://`. That piece must come from a vetted
+library through FFI — see [rattle-tls/DESIGN.md](rattle-tls/DESIGN.md).
+Note that FFI calls become axioms in Rattle: proofs stop at that boundary.
+
+## Using these libraries
+
+Today (plain Rust, for testing the logic):
+
+```bash
+./run-tests.sh                 # compile + run every library's tests
+rustc --edition 2021 --test rattle-json/src/lib.rs -o /tmp/t && /tmp/t
+```
+
+Each library folder also has an `examples/basic.rs`; the exact rustc
+commands to build and run it are in the comment at the top of that file
+(build the library as an rlib first, then link the example against it).
+
+Later (with the Rattle compiler): copy the library folder into your Rattle
+Bazel workspace; each `BUILD.bazel` already declares
+
+```python
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "rattle-json",
+    deps = ["@rattle//library/std"],
+)
+```
+
+Then add the target to your binary's `deps`. Expect proof work: the Rust
+dialect proves memory safety, but contracts/proofs for full verification
+still have to be written, and IO code will be `#[unconfined]`.
+
+## Limits, plainly
+
+- No Rattle compiler verification yet (see above).
+- No TLS implementation — no real Discord connection is possible until the
+  FFI backend in the design doc is built.
+- No voice support (Opus/UDP encryption) — a music bot needs much more.
+- SHA-1 in rattle-websocket exists only because RFC 6455 requires it for
+  the handshake. Never use it for security.
+- `rattle-discord` never stores or logs your bot token; examples use the
+  placeholder `YOUR_BOT_TOKEN`. Keep real tokens out of source code.
+
+## License
+
+MIT. Author: Its2Pawan.

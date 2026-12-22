@@ -1,0 +1,8 @@
+load("@rattle//library:defs.bzl", "rattle_library")
+
+rattle_library(
+    name = "rattle-discord",
+    srcs = ["src/lib.rs"],
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)

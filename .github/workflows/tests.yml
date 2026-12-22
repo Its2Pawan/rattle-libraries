@@ -1,0 +1,24 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run library tests (126)
+        run: ./run-tests.sh
+      - name: Test npx installer
+        run: |
+          node bin/cli.js list
+          node bin/cli.js install /tmp/rattle-libs-test
+          ls /tmp/rattle-libs-test
+      - name: Test pip installer
+        run: |
+          pip install .
+          rattle-libs list
+          rattle-libs install /tmp/rattle-libs-pip-test

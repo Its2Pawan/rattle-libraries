@@ -6,7 +6,7 @@
 set -u
 cd "$(dirname "$0")"
 
-LIBS="rattle-json rattle-http rattle-websocket rattle-discord rattle-tls"
+LIBS="rattle-json rattle-http rattle-websocket rattle-discord rattle-tls rattle-lavalink rattle-queue rattle-config rattle-logging"
 TOTAL_PASS=0
 TOTAL_FAIL=0
 FAILED_LIBS=""

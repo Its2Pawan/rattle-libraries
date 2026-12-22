@@ -30,6 +30,12 @@ LIBRARIES = [
     ("rattle-queue", "Music queue core (loop modes, seeded shuffle, history, autoplay)"),
     ("rattle-config", ".env parser, typed getters, secret masking"),
     ("rattle-logging", "Leveled logger core (timestamps, plain/JSON formats, ring buffer)"),
+    ("rattle-sha256", "SHA-256 hash (FIPS 180-4), streaming + hex; integrity only"),
+    ("rattle-uuid", "UUID v4 generate/parse/validate"),
+    ("rattle-cache", "LRU cache with TTL + stats"),
+    ("rattle-retry", "Retry policy: backoff, seeded jitter, deadline"),
+    ("rattle-redis", "Redis RESP2 protocol encoder/parser (no connection)"),
+    ("rattle-discord-commands", "Discord slash-command payload builders"),
 ]
 
 LIBRARY_NAMES = [name for name, _ in LIBRARIES]

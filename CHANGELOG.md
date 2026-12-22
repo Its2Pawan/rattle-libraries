@@ -4,6 +4,26 @@ All notable changes to Rattle Libraries are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] — 2026-12-22
+
+### Added
+- **rattle-sha256** — SHA-256 (FIPS 180-4) one-shot + streaming with hex
+  output, verified against official test vectors. 12 tests.
+  Checksum/integrity only, not password hashing.
+- **rattle-uuid** — UUID v4 generation from caller-supplied randomness,
+  parse/format/validate, nil UUID. 15 tests.
+- **rattle-cache** — LRU cache with per-entry TTL and stats;
+  caller-supplied time for deterministic tests. 18 tests.
+- **rattle-retry** — retry policy calculator: exponential backoff,
+  seeded jitter, deadline, error classification. No sleeping. 24 tests.
+- **rattle-redis** — Redis RESP2 command encoder and incremental
+  response parser. Protocol logic only, no connection/TLS. 26 tests.
+- **rattle-discord-commands** — Discord slash-command and
+  interaction-response JSON payload builders with validation. 23 tests.
+
+Total: 15 libraries, 362 tests passing with rustc. Still not verified
+with the Rattle compiler (see honest status in README).
+
 ## [0.2.0] — 2026-12-22
 
 Built using the full anthropics/rattle source: the `rattle` and `antt`

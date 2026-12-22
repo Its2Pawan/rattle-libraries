@@ -10,7 +10,7 @@ with plain rustc, and no Bazel build of this module has been run yet.
 
 module(
     name = "rattle_libraries",
-    version = "0.2.0",
+    version = "0.3.0",
 )
 
 # The library BUILD.bazel files load rattle_library from

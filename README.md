@@ -3,7 +3,7 @@
 ![Rattle](https://img.shields.io/badge/language-Rattle%20(Rust%20dialect)-orange)
 ![Status](https://img.shields.io/badge/status-logic%20tested%20with%20rustc-blue)
 ![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
 
@@ -15,7 +15,7 @@ JSON, HTTP, WebSocket, or TLS.
 
 By **Its2Pawan** — https://github.com/Its2Pawan
 
-## Install (v0.2.0)
+## Install (v0.3.0)
 
 Rattle has no package registry yet, so there is no `rattle install`
 command. These libraries are not published on npm or PyPI either. Instead,
@@ -82,8 +82,14 @@ status below.
 | [rattle-queue](rattle-queue/) | Music queue core: loop modes, seeded deterministic shuffle/unshuffle, history, autoplay, duration/progress formatting | 29 pass | No |
 | [rattle-config](rattle-config/) | .env parser with expansion, typed getters with defaults/errors, secret masking for logs | 31 pass | No |
 | [rattle-logging](rattle-logging/) | Leveled logger core: hand-written civil-date timestamps, plain/JSON formats, ANSI colors, ring buffer | 30 pass | No |
+| [rattle-sha256](rattle-sha256/) | SHA-256 (FIPS 180-4) one-shot + streaming, hex output; checksum/integrity only, not password hashing | 12 pass | No |
+| [rattle-uuid](rattle-uuid/) | UUID v4 from caller randomness, parse/format/validate, nil UUID | 15 pass | No |
+| [rattle-cache](rattle-cache/) | LRU cache with per-entry TTL and hit/miss/eviction stats, caller-supplied time | 18 pass | No |
+| [rattle-retry](rattle-retry/) | Retry policy: exponential backoff, seeded jitter, deadline, error classification; no sleeping | 24 pass | No |
+| [rattle-redis](rattle-redis/) | Redis RESP2 command encoder + incremental response parser; protocol only, no connection/TLS | 26 pass | No |
+| [rattle-discord-commands](rattle-discord-commands/) | Discord slash-command and interaction-response JSON payload builders with validation | 23 pass | No |
 
-Total: **244 tests passing** with rustc 1.75, std only.
+Total: **362 tests passing** with rustc 1.75, std only.
 
 ## How a Discord bot would fit together
 

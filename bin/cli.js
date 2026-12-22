@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const ROOT = path.resolve(__dirname, '..');
 const LIBRARIES = [
   { name: 'rattle-json', tests: 28, desc: 'Full JSON parser + serializer (order-preserved objects, escapes, surrogate pairs, pretty printing)' },
@@ -18,6 +18,12 @@ const LIBRARIES = [
   { name: 'rattle-queue', tests: 29, desc: 'Music queue core: loop modes, seeded shuffle, history, autoplay, progress formatting' },
   { name: 'rattle-config', tests: 31, desc: '.env parser, typed getters, secret masking for logs' },
   { name: 'rattle-logging', tests: 30, desc: 'Leveled logger core: civil-date timestamps, plain/JSON formats, ring buffer' },
+  { name: 'rattle-sha256', tests: 12, desc: 'SHA-256 hash (FIPS 180-4): one-shot + streaming, hex output; checksum/integrity only, not password hashing' },
+  { name: 'rattle-uuid', tests: 15, desc: 'UUID v4 generation from caller randomness, parse/format/validate, nil UUID' },
+  { name: 'rattle-cache', tests: 18, desc: 'LRU cache with per-entry TTL and hit/miss/eviction stats; caller-supplied time' },
+  { name: 'rattle-retry', tests: 24, desc: 'Retry policy: exponential backoff, seeded jitter, deadline, error classification (no sleeping)' },
+  { name: 'rattle-redis', tests: 26, desc: 'Redis RESP2 protocol: command encoder + incremental response parser (no connection/TLS)' },
+  { name: 'rattle-discord-commands', tests: 23, desc: 'Discord slash-command + interaction-response JSON payload builders with validation' },
 ];
 const LIB_NAMES = LIBRARIES.map((l) => l.name);
 const EXCLUDE = new Set(['node_modules', '__pycache__', '.git']);
@@ -134,7 +140,7 @@ function cmdList() {
   for (const l of LIBRARIES) {
     console.log(`${l.name} (${l.tests} tests) — ${l.desc}`);
   }
-  console.log('Total: 244 tests (rustc; not yet Rattle-compiler verified). Note: rattle-tls is design-only.');
+  console.log('Total: 362 tests (rustc; not yet Rattle-compiler verified). Note: rattle-tls is design-only.');
 }
 
 function cmdTest() {

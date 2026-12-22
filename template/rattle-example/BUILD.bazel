@@ -1,0 +1,10 @@
+# TEMPLATE: copy this folder, then rename "rattle-example" below to your
+# package name (e.g. "rattle-mything"). Keep the load line as-is.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "rattle-example",
+    srcs = ["src/lib.rs"],
+    deps = ["@rattle//library/std"],
+    visibility = ["//visibility:public"],
+)

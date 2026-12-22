@@ -1,9 +1,16 @@
 # Writing a Rattle Package — The Complete Guide
 
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Libraries](https://img.shields.io/badge/libraries-15-informational)
+![Tests](https://img.shields.io/badge/tests-362%20passing%20(rustc)-brightgreen)
+![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
 *For developers who want to build their own package for the
 [Rattle language](https://github.com/anthropics/rattle) and publish it so
-other people can install it. Written against rattle-libraries v0.2.0
-(9 libraries, 244 tests passing with `rustc`), by Its2Pawan.*
+other people can install it. Written against rattle-libraries v0.3.0
+(15 libraries, 362 tests passing with `rustc`), by Its2Pawan.*
 
 > **Read this first — honest status.** Rattle is a research preview: not
 > maintained, not security audited, with known holes. Nothing in this
@@ -12,6 +19,12 @@ other people can install it. Written against rattle-libraries v0.2.0
 > 32 GiB RAM, which our current machine does not have. Package logic here
 > is written in a plain-Rust subset (std only, zero external crates) and
 > tested with `rustc`. Do not promise users more than that.
+
+> **Unofficial, not affiliated with Anthropic.** This guide and the
+> rattle-libraries project are community work by Its2Pawan, not affiliated
+> with, endorsed by, or supported by Anthropic. TLS (`rattle-tls`) is
+> design-only, and the libraries are rustc-tested, not Rattle-compiler
+> verified.
 
 **Companion files:**
 
@@ -32,23 +45,25 @@ are proved in AnTT, a proof assistant in the style of Agda. In a full Rattle
 crate, code lives in `.rt` files with `specs/` and `proofs/` folders of
 `.antt` files beside it.
 
-A **Rattle package** in this project (`rattle-libraries`, v0.2.0) is one
+A **Rattle package** in this project (`rattle-libraries`, v0.3.0) is one
 small, self-contained library for that language: one folder, one
 `src/lib.rs`, one `BUILD.bazel`, one `README.md`, and one runnable example.
-The nine packages in v0.2.0 are `rattle-json`, `rattle-http`,
+The fifteen packages in v0.3.0 are `rattle-json`, `rattle-http`,
 `rattle-websocket`, `rattle-discord`, `rattle-tls`, `rattle-lavalink`,
-`rattle-queue`, `rattle-config`, and `rattle-logging` — the pieces a Discord
+`rattle-queue`, `rattle-config`, `rattle-logging`, `rattle-sha256`,
+`rattle-uuid`, `rattle-cache`, `rattle-retry`, `rattle-redis`, and
+`rattle-discord-commands` — the pieces a Discord
 bot needs that Rattle's standard library does not provide yet (it has
 TCP/UDP sockets, threads, and files, but no JSON, HTTP, WebSocket, or TLS).
 
 Each package is written in a plain-Rust subset: **std only, zero external
 crates**. That is deliberate. The same source that is meant for Rattle's
 Rust dialect also compiles and runs its unit tests with plain `rustc`
-today — 244 tests across the nine packages.
+today — 362 tests across the fifteen packages.
 
 This guide is for:
 
-- **Contributors** adding a tenth package (or fixing one of the nine) who
+- **Contributors** adding a sixteenth package (or fixing one of the fifteen) who
   want the folder shape, naming, and checks to match the existing ones.
 - **Rust programmers** curious about Rattle who want to see how a library
   is structured before they touch proofs.
@@ -259,7 +274,7 @@ exact test/example commands from steps 3–4 with your package's name.
 ./run-tests.sh
 ```
 
-This compiles each of the nine v0.2.0 libraries with `rustc --test` and
+This compiles each of the fifteen v0.3.0 libraries with `rustc --test` and
 reports pass/fail counts. If you are adding a package to the project
 proper, it also needs to be added to that script's library list, the root
 README table, and `CHANGELOG.md` under "Unreleased" — and the pip-bundled
@@ -492,7 +507,7 @@ example:
 ```sh
 cd rattle-queue
 rustc --edition 2021 --test src/lib.rs -o /tmp/rattle-queue-test
-/tmp/rattle-queue-test        # 29 tests, all passing at v0.2.0
+/tmp/rattle-queue-test        # 29 tests, all passing at v0.3.0
 
 rustc --edition 2021 --crate-type rlib --crate-name rattle_queue \
   src/lib.rs -o /tmp/librattle_queue.rlib
@@ -505,7 +520,7 @@ That is the whole pattern: honest header, plain types, contracted
 methods, tests for every claim, I/O only in the example/caller, a
 `BUILD.bazel` ready for a Rattle toolchain that we cannot run yet, and a
 README that says exactly that. Follow it, and your package will fit
-beside the existing nine.
+beside the existing fifteen.
 
 ---
 
@@ -689,8 +704,8 @@ file). To run a single test by name, pass a filter to the test binary:
 The script compiles each library with `rustc --test`, runs it, parses the
 `test result:` line, and prints a summary (`Passed: N`, `Failed: N`). It
 exits non-zero if any library fails to compile or any test fails, so it
-is safe to use as a CI gate. At v0.2.0 it reports **244 passed, 0
-failed** across the 9 libraries.
+is safe to use as a CI gate. At v0.3.0 it reports **362 passed, 0
+failed** across the 15 libraries.
 
 Read the script's own header before quoting its results:
 
@@ -750,7 +765,7 @@ Every README, release note, and announcement separates three states:
 | Compiled/verified with the Rattle compiler | Only say this after a real Rattle/Bazel build passes. Until then: "**Not yet compiled or verified with the Rattle compiler.**" |
 | Designed but not implemented | "**Design only — not implemented.**" at the top, not in a footnote. |
 
-At v0.2.0, all 9 libraries are in state 1, none in state 2, and
+At v0.3.0, 14 of the 15 libraries are in state 1, none in state 2, and
 `rattle-tls` is state 3. Badges must match: a yellow "Rattle compiler:
 not yet verified" badge is honest; a green "verified" badge would be a
 lie. If you are not sure which state something is in, it is in the lower
@@ -917,7 +932,7 @@ Notes on filling it in:
 
 - `<N>` is the real test count from running the command, not a target.
   Update it whenever tests are added or removed.
-- The install commands above are the repo's real v0.2.0 routes
+- The install commands above are the repo's real v0.3.0 routes
   (`npx -y github:Its2Pawan/rattle-libraries ...` and
   `pip install git+https://github.com/Its2Pawan/rattle-libraries`).
   Do not invent a registry name, an npm/PyPI package name, or a
@@ -1028,3 +1043,96 @@ Treat everything here accordingly: useful, tested-as-plain-Rust protocol
 logic for a research-preview language, with verification still to come.
 Do not use it in production, and check the Status section of each
 library before depending on it.
+
+---
+
+## Installing the reference libraries
+
+```bash
+# npx route (Node.js 18+; installs straight from GitHub, not npm)
+npx -y github:Its2Pawan/rattle-libraries install
+
+# pip route (Python 3.9+; installs straight from GitHub, not PyPI)
+pip install git+https://github.com/Its2Pawan/rattle-libraries
+rattle-libs install
+```
+
+There is **no apt, npm, or PyPI package** for Rattle Libraries, and no
+`rattle install` command — Rattle has no official package registry yet.
+On Debian/Ubuntu, `apt` is only for the prerequisites, for example:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-pip rustc nodejs
+node --version   # must be 18+ for the npx route; distro versions can be older
+python3 --version  # must be 3.9+ for the pip route
+```
+
+## The 15 reference libraries
+
+| Library | Purpose | Tests (rustc) |
+|---|---|---|
+| `rattle-json` | JSON parser + serializer | 28 |
+| `rattle-http` | HTTP/1.1 request builder + response parser | 33 |
+| `rattle-websocket` | RFC 6455 WebSocket frames + handshake | 33 |
+| `rattle-discord` | Discord gateway/REST protocol logic | 23 |
+| `rattle-tls` | TLS interface + FFI design (**design-only, no implementation**) | 9 |
+| `rattle-lavalink` | Lavalink v4 client protocol logic | 28 |
+| `rattle-queue` | Music queue: loop, shuffle, history, autoplay | 29 |
+| `rattle-config` | `.env` parser + typed config getters | 31 |
+| `rattle-logging` | Leveled logger, plain/JSON formats | 30 |
+| `rattle-sha256` | SHA-256 one-shot + streaming (integrity only) | 12 |
+| `rattle-uuid` | UUID v4 generation, parse, validate | 15 |
+| `rattle-cache` | LRU cache with per-entry TTL + stats | 18 |
+| `rattle-retry` | Retry policy, backoff, jitter, deadline | 24 |
+| `rattle-redis` | Redis RESP2 encoder + response parser | 26 |
+| `rattle-discord-commands` | Discord slash-command payload builders | 23 |
+| **Total** | **15 libraries** | **362** |
+
+All 362 tests pass with plain `rustc --test` (std only, zero external
+crates). That is **rustc-tested, not Rattle-compiler verified**: nothing
+here has been compiled or verified with the Rattle compiler yet, and
+`rattle-tls` is design-only.
+
+## Keywords
+
+Rattle language libraries, Discord bot libraries for Rattle, JSON parser,
+HTTP/1.1 client logic, WebSocket RFC 6455, Lavalink v4 client, music queue,
+Redis RESP2 protocol, SHA-256 checksum, UUID v4, LRU cache with TTL, retry
+with exponential backoff, `.env` config parser, structured logging, and
+Bazel `rattle_library` targets — written in Rattle's Rust dialect, std only.
+
+## FAQ — more questions
+
+### How do I install a Rattle package today?
+
+There is no official registry or `rattle install` command. For this
+repo, use `npx -y github:Its2Pawan/rattle-libraries install` (Node.js 18+)
+or `pip install git+https://github.com/Its2Pawan/rattle-libraries` then
+`rattle-libs install` (Python 3.9+), or depend on it through Bazel with
+`git_override` — see [INSTALL.md](INSTALL.md).
+
+### Is there an apt, npm, or PyPI package I should publish to?
+
+No apt, npm, or PyPI package exists for Rattle Libraries; the installers
+pull from GitHub. On Debian/Ubuntu, `apt` is only for prerequisites
+(Node.js, Python, git, rustc). For discoverability, packages are listed
+in the unofficial RattleHub index — see [PUBLISHING.md](PUBLISHING.md).
+
+### What keywords should a Rattle package README use?
+
+Name the real topic in plain words — for example "JSON parser",
+"WebSocket RFC 6455", "Discord bot", "Lavalink client", or "Redis
+RESP2" — plus "Rattle language" and the honest status. Do not stuff
+keywords or claim Rattle-compiler verification you have not run.
+
+## Links — more from Its2Pawan
+
+- RattleHub (unofficial Rattle package index): [its2pawan.github.io/rattlehub](https://its2pawan.github.io/rattlehub/)
+- Its2Pawan HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
+- GitHub: [github.com/Its2Pawan](https://github.com/Its2Pawan)
+- Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
+
+> **Unofficial disclaimer:** Rattle Libraries is a community project by
+> Its2Pawan. It is not affiliated with, endorsed by, or supported by
+> Anthropic, and it is not an official Rattle package registry.

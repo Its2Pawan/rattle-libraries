@@ -1,9 +1,13 @@
-# rattle-discord-commands
+# rattle-discord-commands — Discord Slash Command & Interaction Payload Builders for Rattle / Rust
 
-![Rust](https://img.shields.io/badge/rust-std%20only-orange)
-![Crates](https://img.shields.io/badge/external%20crates-zero-brightgreen)
-![Rattle](https://img.shields.io/badge/Rattle-research%20preview-blue)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
+![Language](https://img.shields.io/badge/language-Rust%20%2F%20Rattle-orange)
+![Dependencies](https://img.shields.io/badge/dependencies-std%20only%2C%20zero%20crates-green)
+![Tests](https://img.shields.io/badge/tests-23%20passed%20(rustc)-brightgreen)
+![Rattle](https://img.shields.io/badge/Rattle-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
+> **Search description:** Dependency-free Discord slash-command payload builders for the Rattle language and plain Rust: validated application-command JSON (options, choices, subcommands, groups), autocomplete and interaction-response payloads (pong, deferred, ephemeral). Payload builders only — no HTTP, does not connect to Discord by itself.
 
 Discord **slash-command payload builders** for the Rattle libraries
 monorepo, by [Its2Pawan](https://github.com/Its2Pawan). Companion to
@@ -19,6 +23,22 @@ cannot be built in this environment yet. So this library is written in a
 Rattle Rust-dialect compatible subset of Rust — plain `std` only, **zero
 external crates** — and compiles/tests with `rustc` 1.75. No claim of
 Rattle verification is made.
+
+## Install
+
+```bash
+# RattleHub (unofficial community registry CLI):
+npx -y github:Its2Pawan/rattlehub install rattle-discord-commands
+
+# Or straight from the monorepo installer:
+npx -y github:Its2Pawan/rattle-libraries install --lib rattle-discord-commands
+```
+
+> Honest note: there is **no official `rattle install rattle-discord-commands` command yet** —
+> Rattle has no official package registry. RattleHub is an unofficial,
+> community-run index by Its2Pawan, not affiliated with Anthropic.
+> Bazel target: `@rattle_libraries//rattle-discord-commands:rattle-discord-commands` (see `BUILD.bazel`;
+> not yet built with the Rattle toolchain).
 
 ## Architecture note
 
@@ -153,3 +173,34 @@ Bazel (for the Rattle monorepo): `BUILD.bazel` declares a
 ## Author
 
 Its2Pawan — https://github.com/Its2Pawan
+
+## Keywords
+
+rattle, rust, discord, slash commands, discord bot, application commands, interactions, autocomplete, subcommands, ephemeral, std only, zero dependencies
+
+## FAQ
+
+**Q: Does this connect my bot to Discord?**
+A: No. It is payload builders only, no HTTP. A real bot also needs an HTTP client (e.g. `rattle-http`), a TLS layer underneath it (Discord requires `https`), and a Gateway/WebSocket or webhook endpoint to receive interactions.
+
+**Q: What validation happens before JSON is emitted?**
+A: Builders validate on `build()`: names 1–32 chars (ASCII lowercase/digits/`-`/`_`), descriptions 1–100 chars, at most 25 options/subcommands/choices, required options before optional ones, no duplicate names, finite number choices. A built command's `to_json()` is infallible and byte-for-byte deterministic.
+
+**Q: Which interaction responses are included?**
+A: `pong()`, `deferred()`, `deferred_ephemeral()`, `message_response(content, ephemeral)` and `AutocompleteBuilder` choices — all as ready-to-send JSON strings.
+
+**Q: Is it verified with the Rattle compiler?**
+A: No. Payload builders tested with rustc 1.75 (23 tests, std only, zero crates); not yet verified with the Rattle compiler.
+
+## Links — Its2Pawan
+
+- Author: **Its2Pawan** — GitHub: https://github.com/Its2Pawan
+- HQ: https://its2pawan.github.io/its2pawan-hq/
+- Portfolio: https://its2pawan.us.ci
+- RattleHub (unofficial registry): https://github.com/Its2Pawan/rattlehub
+- Rattle Libraries monorepo: https://github.com/Its2Pawan/rattle-libraries
+- Rattle language (upstream, Anthropic): https://github.com/anthropics/rattle
+
+> Unofficial community project by Its2Pawan — not affiliated with,
+> endorsed by, or supported by Anthropic, Discord, or Redis.
+> Logic tested with rustc; not yet verified with the Rattle compiler.

@@ -1,9 +1,13 @@
-# rattle-sha256
+# rattle-sha256 — SHA-256 Checksum & Integrity Hash for Rattle / Rust (FIPS 180-4, std only)
 
 ![Language](https://img.shields.io/badge/language-Rust%20%2F%20Rattle-orange)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Dependencies](https://img.shields.io/badge/dependencies-std%20only%2C%20zero%20crates-green)
+![Tests](https://img.shields.io/badge/tests-12%20passed%20(rustc)-brightgreen)
+![Rattle](https://img.shields.io/badge/Rattle-not%20yet%20verified-yellow)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-research%20preview-yellow)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
+> **Search description:** Small dependency-free SHA-256 implementation (FIPS 180-4) for the Rattle language and plain Rust: one-shot hash/hash_hex plus a streaming Sha256 hasher for checksum and file-integrity verification. Checksum/integrity only — not password hashing.
 
 A small, dependency-free SHA-256 implementation (FIPS 180-4) for
 [Rattle](https://github.com/anthropics/rattle) (the Rust-like verified
@@ -34,6 +38,22 @@ digest.
 - **Not a MAC.** A plain hash does not authenticate a message; anyone can
   recompute it. Use HMAC or a digital signature for authentication.
 - This implementation has not had a side-channel or cryptographic audit.
+
+## Install
+
+```bash
+# RattleHub (unofficial community registry CLI):
+npx -y github:Its2Pawan/rattlehub install rattle-sha256
+
+# Or straight from the monorepo installer:
+npx -y github:Its2Pawan/rattle-libraries install --lib rattle-sha256
+```
+
+> Honest note: there is **no official `rattle install rattle-sha256` command yet** —
+> Rattle has no official package registry. RattleHub is an unofficial,
+> community-run index by Its2Pawan, not affiliated with Anthropic.
+> Bazel target: `@rattle_libraries//rattle-sha256:rattle-sha256` (see `BUILD.bazel`;
+> not yet built with the Rattle toolchain).
 
 ## Features
 
@@ -121,3 +141,34 @@ Status above).
 ## License
 
 MIT
+
+## Keywords
+
+rattle, rust, sha256, sha-256, hash, checksum, file integrity, fips 180-4, streaming hash, hex digest, std only, zero dependencies
+
+## FAQ
+
+**Q: Can I store passwords with rattle-sha256?**
+A: No — checksum/integrity only, not password hashing. SHA-256 is fast and unsalted, which is exactly wrong for passwords; use a dedicated password KDF (Argon2id, bcrypt, or scrypt). It is also not a MAC — use HMAC or a signature for authentication.
+
+**Q: Does it pass the official test vectors?**
+A: Yes, under rustc: the inline suite checks the FIPS 180-4 / NIST vectors (empty string, "abc", 56- and 112-character messages, one million 'a' bytes streamed) plus chunked-vs-one-shot equality. It has not had a side-channel or cryptographic audit.
+
+**Q: Can I hash a large file in pieces?**
+A: Yes. `Sha256::update(chunk)` accepts chunks of any size (including empty and block-splitting chunks); `finalize()` / `finalize_hex()` give the digest, and `reset()` reuses the hasher.
+
+**Q: Is it verified with the Rattle compiler?**
+A: No. Logic tested with rustc (plain Rust, std only, zero crates); not yet compiled/verified with the Rattle compiler.
+
+## Links — Its2Pawan
+
+- Author: **Its2Pawan** — GitHub: https://github.com/Its2Pawan
+- HQ: https://its2pawan.github.io/its2pawan-hq/
+- Portfolio: https://its2pawan.us.ci
+- RattleHub (unofficial registry): https://github.com/Its2Pawan/rattlehub
+- Rattle Libraries monorepo: https://github.com/Its2Pawan/rattle-libraries
+- Rattle language (upstream, Anthropic): https://github.com/anthropics/rattle
+
+> Unofficial community project by Its2Pawan — not affiliated with,
+> endorsed by, or supported by Anthropic, Discord, or Redis.
+> Logic tested with rustc; not yet verified with the Rattle compiler.

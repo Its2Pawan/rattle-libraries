@@ -1,8 +1,13 @@
-# rattle-logging
+# rattle-logging — Leveled Logger, JSON Logs & Ring Buffer for Rattle / Rust (std only)
 
-![std only](https://img.shields.io/badge/dependencies-std%20only%2C%20zero%20crates-green)
-![tests](https://img.shields.io/badge/tests-30%20passed%20(rustc)-brightgreen)
-![status](https://img.shields.io/badge/Rattle-not%20yet%20verified-orange)
+![Language](https://img.shields.io/badge/language-Rust%20%2F%20Rattle-orange)
+![Dependencies](https://img.shields.io/badge/dependencies-std%20only%2C%20zero%20crates-green)
+![Tests](https://img.shields.io/badge/tests-30%20passed%20(rustc)-brightgreen)
+![Rattle](https://img.shields.io/badge/Rattle-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
+> **Search description:** Dependency-free leveled logger core for the Rattle language and plain Rust: Trace–Error levels, plain + JSON log formats, ANSI colours, target allow/deny filters, fixed UTC offsets and a ring-buffer sink. Pure logic — caller supplies timestamps and owns all IO.
 
 Leveled logger core for [Rattle](https://github.com/anthropics/rattle)
 (Rust-like verified language, research preview), whose standard library
@@ -23,6 +28,22 @@ made until the Rattle compiler can build it.
 The caller supplies timestamps (epoch seconds + millis) and owns all
 IO: `Logger::log` returns `Option<String>` — `None` when the record
 is filtered out — and the caller prints/writes/sends the line.
+
+## Install
+
+```bash
+# RattleHub (unofficial community registry CLI):
+npx -y github:Its2Pawan/rattlehub install rattle-logging
+
+# Or straight from the monorepo installer:
+npx -y github:Its2Pawan/rattle-libraries install --lib rattle-logging
+```
+
+> Honest note: there is **no official `rattle install rattle-logging` command yet** —
+> Rattle has no official package registry. RattleHub is an unofficial,
+> community-run index by Its2Pawan, not affiliated with Anthropic.
+> Bazel target: `@rattle_libraries//rattle-logging:rattle-logging` (see `BUILD.bazel`;
+> not yet built with the Rattle toolchain).
 
 ## Features
 
@@ -114,3 +135,34 @@ rattle_library(
 ## License
 
 MIT — collected/built by Its2Pawan for the Rattle libraries monorepo.
+
+## Keywords
+
+rattle, rust, logging, logger, structured logging, json logs, log levels, ring buffer, ansi colours, std only, zero dependencies, discord bot
+
+## FAQ
+
+**Q: Does rattle-logging write to files or read the clock?**
+A: No. It is pure logic: the caller supplies epoch seconds + millis and owns all IO. `Logger::log` returns `Option<String>` (`None` when filtered out) and the caller prints/writes/sends the line.
+
+**Q: Can I get JSON logs and IST timestamps?**
+A: Yes. `Format::Json` emits one JSON object per line, and a fixed UTC offset in minutes (e.g. `330` for IST, +05:30) formats timestamps. There is no timezone database or DST — fixed offsets only.
+
+**Q: Is it verified with the Rattle compiler?**
+A: No. The logic is tested with `rustc 1.75` (30 inline tests passing, std only, zero crates); it has not yet been compiled/verified with the Rattle compiler.
+
+**Q: How do I install it?**
+A: Via the unofficial RattleHub registry CLI or the monorepo installer — see Install above. There is no official `rattle install` command yet.
+
+## Links — Its2Pawan
+
+- Author: **Its2Pawan** — GitHub: https://github.com/Its2Pawan
+- HQ: https://its2pawan.github.io/its2pawan-hq/
+- Portfolio: https://its2pawan.us.ci
+- RattleHub (unofficial registry): https://github.com/Its2Pawan/rattlehub
+- Rattle Libraries monorepo: https://github.com/Its2Pawan/rattle-libraries
+- Rattle language (upstream, Anthropic): https://github.com/anthropics/rattle
+
+> Unofficial community project by Its2Pawan — not affiliated with,
+> endorsed by, or supported by Anthropic, Discord, or Redis.
+> Logic tested with rustc; not yet verified with the Rattle compiler.

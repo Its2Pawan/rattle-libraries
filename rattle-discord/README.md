@@ -1,115 +1,61 @@
-# rattle-discord
+# Discord Bot Protocol Library for the Rattle Language — rattle-discord
 
-![Rust](https://img.shields.io/badge/rust-std%20only-orange)
-![Crates](https://img.shields.io/badge/external%20crates-zero-brightgreen)
-![Rattle](https://img.shields.io/badge/Rattle-research%20preview-blue)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
+![Language](https://img.shields.io/badge/language-Rattle%20%2F%20Rust-orange)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Tests](https://img.shields.io/badge/tests-23%20passing%20(rustc)-brightgreen)
+![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
 
-Discord **protocol logic** for the Rattle libraries monorepo, by
-[Its2Pawan](https://github.com/Its2Pawan).
+**rattle-discord is Discord gateway and REST protocol logic for the Rattle language — opcodes, intents, Identify/Heartbeat/Resume payloads, event parsing, rate-limit tracking, snowflakes and embed builders, std-only with zero external crates.**
 
-> **Status:** Protocol logic tested with rustc; not yet verified with Rattle compiler; does not connect to Discord by itself yet.
+By **Its2Pawan** · Part of [Rattle Libraries](https://github.com/Its2Pawan/rattle-libraries), unofficial libraries for [Rattle](https://github.com/anthropics/rattle).
 
-Rattle ([anthropics/rattle](https://github.com/anthropics/rattle)) is a
-Rust-like verified language in research preview. Its standard library has
-no Discord, HTTP, JSON, WebSocket or TLS support, and the Rattle compiler
-cannot be built in this environment yet. So this library is written in a
-Rattle Rust-dialect compatible subset of Rust — plain `std` only, **zero
-external crates** — and compiles/tests with `rustc` 1.75. No claim of
-Rattle verification is made.
+> **Unofficial, not affiliated with Anthropic or Discord.** Protocol logic tested with `rustc` (plain Rust, std only, 23 tests); **not yet compiled or verified with the Rattle compiler, and it does not connect to Discord by itself.** A real connection also needs rattle-http (REST), rattle-websocket (gateway) and a TLS layer (Discord requires `https`/`wss`; rattle-tls is design-only). Never hardcode or log a bot token — examples use `YOUR_BOT_TOKEN`.
 
-## Architecture note
+## Install rattle-discord
 
-This library is payload builders/parsers and request-text building only.
-A real Discord connection additionally needs:
+```bash
+# RattleHub (unofficial registry — one-time setup: https://its2pawan.github.io/rattlehub/)
+rattle install rattle-discord
 
-- `rattle-http` — HTTP client for the REST API,
-- `rattle-websocket` — WebSocket client for the Gateway,
-- a TLS layer underneath both (Discord requires `https`/`wss`).
+# Or with npx (Node 18+, straight from GitHub — not published on npm)
+npx -y github:Its2Pawan/rattle-libraries install ./my-project --lib rattle-discord
 
-Until those exist, nothing here opens a socket. JSON handling is a small
-built-in string escaper plus a minimal, string-aware field extractor, so
-the library compiles standalone with no dependency on a JSON library.
+# Or with pip (Python 3.9+, straight from GitHub — not published on PyPI)
+pip install git+https://github.com/Its2Pawan/rattle-libraries
+rattle-libs install ./my-project --lib rattle-discord
+```
 
-Never hardcode or log a bot token. Examples use the placeholder
-`"YOUR_BOT_TOKEN"` only; load the real token from a secret store at runtime.
+## Features
 
-## API
+- Gateway opcodes + intents, including privileged-intent detection (`GUILD_MEMBERS`, `GUILD_PRESENCES`, `MESSAGE_CONTENT` must be enabled in the Developer Portal)
+- Payload builders: `identify`, `heartbeat`, `resume`, `presence_update` (JSON string output)
+- Event envelope parser with `hello_heartbeat_interval` and READY `ready_info` (session id + resume URL)
+- REST request builder: `send_message`, `create_slash_command`, `interaction_response`
+- Rate-limit tracker (`RateBucket`, `retry_after_from_429`), snowflake validation + timestamp
+- `MessageBuilder` / `EmbedBuilder` with Discord limits validated (content ≤ 2000, embed title ≤ 256, description ≤ 4096, ≤ 10 embeds)
+- Standalone: built-in string escaper + minimal field extractor, no JSON-library dependency
 
-### Gateway opcodes & intents
+## Usage — Discord gateway payloads and embeds
 
 ```rust
 use rattle_discord::{combine_intents, GatewayOpcode, Intents};
+use rattle_discord::{heartbeat, identify, presence_update, resume};
+use rattle_discord::{hello_heartbeat_interval, parse_envelope};
+use rattle_discord::{EmbedBuilder, MessageBuilder, RateBucket};
 
 assert_eq!(GatewayOpcode::Hello.as_u64(), 10);
-let intents = combine_intents(&[
-    Intents::GUILDS,
-    Intents::GUILD_MESSAGES,
-    Intents::MESSAGE_CONTENT, // privileged — enable in the Developer Portal
-]);
+let intents = combine_intents(&[Intents::GUILDS, Intents::GUILD_MESSAGES, Intents::MESSAGE_CONTENT]);
 assert!(intents.has_privileged());
-```
-
-Privileged intents (`GUILD_MEMBERS`, `GUILD_PRESENCES`, `MESSAGE_CONTENT`)
-must also be enabled for the application in the Discord Developer Portal.
-
-### Payload builders (JSON string output)
-
-```rust
-use rattle_discord::{heartbeat, identify, presence_update, resume, Intents};
 
 let identify = identify("YOUR_BOT_TOKEN", Intents::GUILDS);
-let beat = heartbeat(None);            // {"op":1,"d":null}
-let beat = heartbeat(Some(42));        // {"op":1,"d":42}
+let beat = heartbeat(Some(42)); // {"op":1,"d":42}
 let resume = resume("YOUR_BOT_TOKEN", "session-id", 42);
 let presence = presence_update("online", Some("Rattle"));
-```
-
-### Envelope parsing
-
-```rust
-use rattle_discord::{hello_heartbeat_interval, parse_envelope, ready_info};
 
 let env = parse_envelope(r#"{"op":10,"d":{"heartbeat_interval":41250}}"#).unwrap();
 assert_eq!(hello_heartbeat_interval(&env).unwrap(), 41250);
-
-// On a READY dispatch, ready_info(&env) gives session_id +
-// resume_gateway_url for a later Resume. env.d_raw is the raw JSON
-// slice of `d`, extracted with string-aware brace matching.
-```
-
-### REST request building
-
-```rust
-use rattle_discord::{create_slash_command, interaction_response, send_message};
-
-let body = r#"{"content":"hello"}"#;
-let request_text = send_message("123456789012345678")
-    .build("YOUR_BOT_TOKEN", Some(body));
-// POST /api/v10/channels/.../messages HTTP/1.1
-// Host: discord.com
-// Authorization: Bot <token>          (do not log this string)
-// User-Agent: DiscordBot (https://github.com/Its2Pawan, 0.1.0)
-// ...
-let _ = create_slash_command("app-id");
-let _ = interaction_response("interaction-id", "interaction-token");
-```
-
-### Rate limits, snowflakes, embeds
-
-```rust
-use rattle_discord::{
-    is_valid_snowflake, retry_after_from_429, snowflake_timestamp_ms,
-    EmbedBuilder, MessageBuilder, RateBucket,
-};
-
-let mut bucket = RateBucket::default();
-bucket.update_from_headers("x-ratelimit-limit: 5\nx-ratelimit-remaining: 0\nx-ratelimit-reset-after: 2.5");
-assert!(bucket.should_wait());
-assert_eq!(retry_after_from_429(r#"{"retry_after":1.25}"#), Some(1.25));
-
-assert!(is_valid_snowflake("123456789012345678"));
-let _created_ms = snowflake_timestamp_ms("123456789012345678");
 
 let json = MessageBuilder::new()
     .content("hello")
@@ -118,23 +64,38 @@ let json = MessageBuilder::new()
     .unwrap();
 ```
 
-Discord limits are validated with errors: content ≤ 2000 chars, embed
-title ≤ 256, embed description ≤ 4096, ≤ 10 embeds per message.
+See [`examples/basic.rs`](examples/basic.rs) (placeholder token only).
 
-## Build & test
+## Build and test
 
 ```sh
-rustc --edition 2021 --test src/lib.rs -o /tmp/rattle-discord-test
-/tmp/rattle-discord-test
+rustc --edition 2021 --test src/lib.rs -o /tmp/rattle-discord-test && /tmp/rattle-discord-test
 ```
 
-Example (`examples/basic.rs`) prints an Identify payload and embed JSON
-with a placeholder token.
+`BUILD.bazel` declares a `rattle_library` target named `rattle-discord` depending only on `@rattle//library/std`.
 
-Bazel (for the Rattle monorepo): `BUILD.bazel` declares a
-`rattle_library` named `rattle-discord` depending only on
-`@rattle//library/std`.
+## FAQ — building a Discord bot in Rattle
 
-## Author
+**Can I run a live Discord bot in Rattle with this today?** Not yet end-to-end: this is the tested protocol logic (payloads, parsing, rate limits). Live `wss`/`https` needs a TLS backend, which is design-only in rattle-tls.
 
-Its2Pawan — https://github.com/Its2Pawan
+**How do Discord intents work here?** Combine them with `combine_intents(&[Intents::GUILDS, ...])`; privileged intents also need enabling in the Discord Developer Portal, and `has_privileged()` warns you.
+
+**How are rate limits handled?** `RateBucket::update_from_headers` tracks limit/remaining/reset, `should_wait()` tells you to pause, and `retry_after_from_429` reads the retry delay from a 429 body.
+
+**Is rattle-discord verified by the Rattle compiler?** No — `rustc`-tested (23 tests, std only). Unofficial community library, not affiliated with Anthropic or Discord.
+
+## Keywords
+
+`rattle-discord`, Discord bot Rattle language, Discord gateway opcodes intents, Discord REST API Rust, Identify heartbeat resume payload, Discord embed builder, snowflake, rate limit, Rattle libraries, Its2Pawan, RattleHub
+
+## Author and links
+
+- Author: **Its2Pawan** — [github.com/Its2Pawan](https://github.com/Its2Pawan)
+- Source: [github.com/Its2Pawan/rattle-libraries](https://github.com/Its2Pawan/rattle-libraries)
+- RattleHub (unofficial registry): [its2pawan.github.io/rattlehub](https://its2pawan.github.io/rattlehub/)
+- HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
+- Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
+
+## License
+
+MIT. Author: Its2Pawan. Unofficial, not affiliated with Anthropic or Discord.

@@ -1,158 +1,106 @@
-# rattle-lavalink
+# Lavalink v4 Client Protocol Library for the Rattle Language — rattle-lavalink
 
-![Rust](https://img.shields.io/badge/rust-std%20only-orange)
-![Crates](https://img.shields.io/badge/external%20crates-zero-brightgreen)
-![Rattle](https://img.shields.io/badge/Rattle-research%20preview-blue)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
+![Language](https://img.shields.io/badge/language-Rattle%20%2F%20Rust-orange)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Tests](https://img.shields.io/badge/tests-28%20passing%20(rustc)-brightgreen)
+![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
 
-Lavalink v4 client **protocol logic** for the Rattle libraries monorepo,
-by [Its2Pawan](https://github.com/Its2Pawan). Built for the Noor music bot.
+**rattle-lavalink is Lavalink v4 client protocol logic for the Rattle language — node config, REST paths, loadtracks parsing, player update payloads, WebSocket event parsing and reconnect backoff, std-only with zero external crates.**
 
-> **Status:** Protocol logic tested with rustc; not yet verified with Rattle compiler; does not connect to a Lavalink node by itself yet.
+By **Its2Pawan** · Part of [Rattle Libraries](https://github.com/Its2Pawan/rattle-libraries), unofficial libraries for [Rattle](https://github.com/anthropics/rattle). Built for the Noor music bot.
 
-Rattle ([anthropics/rattle](https://github.com/anthropics/rattle)) is a
-Rust-like verified language in research preview. Its standard library has
-no HTTP, JSON, WebSocket or TLS support, and the Rattle compiler cannot be
-built in this environment yet. So this library is written in a Rattle
-Rust-dialect compatible subset of Rust — plain `std` only, **zero external
-crates**, standalone (no dependency on `rattle-json`) — and compiles/tests
-with `rustc` 1.75. No claim of Rattle verification is made.
+> **Unofficial, not affiliated with Anthropic or Lavalink.** Protocol logic tested with `rustc` (plain Rust, std only, 28 tests); **not yet compiled or verified with the Rattle compiler, and it does not connect to a Lavalink node by itself.** A real client also needs rattle-http, rattle-websocket, and TLS when the node is `secure`. Never hardcode or log the node password — examples use `YOUR_LAVALINK_PASSWORD`, and `Debug` output masks it.
 
-## Architecture note
+## Install rattle-lavalink
 
-This library is configuration, path/header building, payload builders and
-response/event parsers only. A real Lavalink client additionally needs:
+```bash
+# RattleHub (unofficial registry — one-time setup: https://its2pawan.github.io/rattlehub/)
+rattle install rattle-lavalink
 
-- `rattle-http` — HTTP client for the REST API,
-- `rattle-websocket` — WebSocket client for `/v4/websocket`,
-- a TLS layer underneath both when the node is `secure` (`https`/`wss`).
+# Or with npx (Node 18+, straight from GitHub — not published on npm)
+npx -y github:Its2Pawan/rattle-libraries install ./my-project --lib rattle-lavalink
 
-Until those are wired together, nothing here opens a socket. JSON handling
-is a small built-in recursive-descent JSON value parser (objects, arrays,
-strings with `\u`/surrogate escapes, numbers, booleans, null, depth-capped)
-plus a string escaper, so the library compiles standalone.
+# Or with pip (Python 3.9+, straight from GitHub — not published on PyPI)
+pip install git+https://github.com/Its2Pawan/rattle-libraries
+rattle-libs install ./my-project --lib rattle-lavalink
+```
 
-## Password & TLS safety
+## Features
 
-- Never hardcode or log the node password. Examples use the placeholder
-  `"YOUR_LAVALINK_PASSWORD"` only; load the real password from a secret
-  store / environment at runtime. `NodeConfig::is_placeholder_password()`
-  detects a forgotten placeholder.
-- The password is masked (`***`) in `NodeConfig`'s `Debug` output, the
-  voice token is masked in `VoiceState`'s `Debug`, and
-  `redact_headers()` returns a log-safe copy of the headers. Raw
-  `headers()` output contains the real password — do not log it.
-- Plain `http`/`ws` sends the password in clear text. Use it only on a
-  trusted private network (e.g. same host/VPC); set `secure = true` for
-  `https`/`wss` anywhere else, which requires a TLS layer.
+- `NodeConfig` with validation, `ws_url()` / `http_base_url()`, auth headers + `redact_headers()` for log-safe output, placeholder-password detection
+- REST paths: `load_tracks_path`, `player_path`, `session_path`, `info_path`, `stats_path`, `decode_track_path(s)`, `resuming_payload`
+- `parse_load_tracks` for track/playlist/search/empty/error results with full track info (title, author, length, uri, artwork, isrc, source, stream/seekable)
+- `PlayerUpdate` builder: play, volume (validated 0..=1000), position, filters, voice state; `pause_payload` / `stop_payload`
+- `parse_ws_message`: Ready, PlayerUpdate, TrackEnd and other events, Stats; `ReconnectBackoff` with seeded deterministic jitter; `can_resume`
+- Standalone built-in JSON parser/escaper — no dependency on rattle-json
 
-## API
-
-### Node config & headers
+## Usage — Lavalink node, search and player payloads
 
 ```rust
 use rattle_lavalink::{redact_headers, NodeConfig, PLACEHOLDER_PASSWORD};
+use rattle_lavalink::{load_tracks_path, parse_load_tracks, LoadType};
+use rattle_lavalink::{PlayerUpdate, VoiceState};
 
 let node = NodeConfig::new("localhost", 2333, PLACEHOLDER_PASSWORD, false)
-    .with_user_id("123456789012345678")   // Discord bot user id
+    .with_user_id("123456789012345678")
     .with_client_name("Noor/1.0");
 node.validate().unwrap();
 assert_eq!(node.ws_url(), "ws://localhost:2333/v4/websocket");
-assert_eq!(node.http_base_url(), "http://localhost:2333");
-// Authorization / User-Id / Client-Name — log only the redacted copy.
-let safe_to_log = redact_headers(&node.headers());
-```
-
-### REST paths
-
-```rust
-use rattle_lavalink::{info_path, load_tracks_path, player_path, resuming_payload, session_path, stats_path};
+let safe_to_log = redact_headers(&node.headers()); // password masked
 
 let search = load_tracks_path("ytsearch:lofi beats").unwrap();
 // /v4/loadtracks?identifier=ytsearch%3Alofi%20beats
-let player = player_path("session-id", "987654321098765432").unwrap();
-// /v4/sessions/session-id/players/987654321098765432  (GET/PATCH/DELETE)
-let _ = (info_path(), stats_path(), session_path("session-id").unwrap());
-let resume_body = resuming_payload(60); // PATCH session: {"resuming":true,"timeout":60}
-```
-
-Also `decode_track_path()` (`/v4/decodetrack?encodedTrack=...`),
-`decode_tracks_path()` + `decode_tracks_body()` (`POST /v4/decodetracks`).
-
-### loadtracks parsing
-
-```rust
-use rattle_lavalink::{parse_load_tracks, LoadType};
 
 let response = parse_load_tracks(response_body).unwrap();
 match response.load_type {
-    LoadType::Track => { let track = response.track.unwrap(); /* track.info.title ... */ }
-    LoadType::Playlist => { /* response.playlist + response.tracks */ }
-    LoadType::Search => { /* response.tracks */ }
-    LoadType::Empty => {}
-    LoadType::Error => { let e = response.error.unwrap(); /* e.message/severity/cause */ }
-    LoadType::Unknown(_) => {}
+    LoadType::Track => { let track = response.track.unwrap(); /* track.info.title */ }
+    LoadType::Playlist | LoadType::Search => { /* response.tracks */ }
+    LoadType::Empty | LoadType::Error | LoadType::Unknown(_) => {}
 }
-```
-
-Track info fields: `identifier`, `title`, `author`, `length` (ms), `uri`,
-`artwork_url`, `isrc`, `source_name`, `is_stream`, `is_seekable`,
-`position` (ms).
-
-### Player update payloads
-
-```rust
-use rattle_lavalink::{pause_payload, stop_payload, PlayerUpdate, VoiceState};
 
 let body = PlayerUpdate::new()
     .play("ENCODED_TRACK")
-    .volume(80)                 // validated 0..=1000 (or .volume_clamped(..))
+    .volume(80)
     .position(15_000)
-    .clear_filters()            // "filters":{} placeholder, or .filters_raw(json)
     .voice(VoiceState::new("YOUR_VOICE_TOKEN", "endpoint.example:443", "voice-session"))
     .to_json()
     .unwrap();
-let _ = pause_payload(true);
-let _ = stop_payload();         // {"track":{"encoded":null}}
 ```
 
-### WebSocket messages, backoff, resuming
+See [`examples/basic.rs`](examples/basic.rs) (offline, placeholder password only). Plain `http`/`ws` sends the password in clear text — trusted private network only; use `secure = true` elsewhere (needs TLS).
 
-```rust
-use rattle_lavalink::{can_resume, parse_ws_message, ReconnectBackoff, TrackEvent, WsMessage};
-
-match parse_ws_message(text).unwrap() {
-    WsMessage::Ready { session_id, resumed } => { /* store session_id */ }
-    WsMessage::PlayerUpdate { guild_id, state } => { /* state.position/ping/connected */ }
-    WsMessage::Event(TrackEvent::TrackEnd { reason, .. }) => { /* advance queue */ }
-    WsMessage::Event(_) => {}
-    WsMessage::Stats(stats) => { /* stats.players / memory / cpu */ }
-    WsMessage::Unknown { .. } => {}
-}
-
-let mut backoff = ReconnectBackoff::with_seed(42); // 1s base, 30s cap, seeded jitter
-let delay_ms = backoff.next_delay_ms();
-let resumable = can_resume(disconnected_at_ms, now_ms, 60);
-```
-
-Backoff jitter is deterministic for a given seed (xorshift64), so reconnect
-timing is unit-testable without OS randomness.
-
-## Build & test
+## Build and test
 
 ```sh
-rustc --edition 2021 --test src/lib.rs -o /tmp/rattle-lavalink-test
-/tmp/rattle-lavalink-test
+rustc --edition 2021 --test src/lib.rs -o /tmp/rattle-lavalink-test && /tmp/rattle-lavalink-test
 ```
 
-Example (`examples/basic.rs`) prints URLs, redacted headers, a parsed
-sample search result and a player payload — all offline, placeholder
-password only.
+`BUILD.bazel` declares a `rattle_library` target named `rattle-lavalink` depending only on `@rattle//library/std`.
 
-Bazel (for the Rattle monorepo): `BUILD.bazel` declares a
-`rattle_library` named `rattle-lavalink` depending only on
-`@rattle//library/std`.
+## FAQ — Lavalink music bot in Rattle
 
-## Author
+**How do I connect a Rattle bot to Lavalink?** This library builds the URLs, headers, paths and payloads and parses responses/events; you wire it to rattle-http + rattle-websocket (plus TLS for secure nodes) for the actual connection.
 
-Its2Pawan — https://github.com/Its2Pawan
+**How do I search and play a track?** Build `load_tracks_path("ytsearch:...")`, parse the reply with `parse_load_tracks`, then send a `PlayerUpdate::play(encoded)` payload to `player_path(session, guild)`.
+
+**Is the Lavalink password safe in logs?** `Debug` masks it and `redact_headers()` gives a log-safe header copy — but raw `headers()` contains the real password, so never log that.
+
+**Is rattle-lavalink verified by the Rattle compiler?** No — `rustc`-tested protocol logic (28 tests). Unofficial, not affiliated with Anthropic or Lavalink.
+
+## Keywords
+
+`rattle-lavalink`, Lavalink v4 client Rattle language, Discord music bot Lavalink Rust, loadtracks parser, Lavalink player update, ytsearch, Noor music bot, Rattle libraries, Its2Pawan, RattleHub
+
+## Author and links
+
+- Author: **Its2Pawan** — [github.com/Its2Pawan](https://github.com/Its2Pawan)
+- Source: [github.com/Its2Pawan/rattle-libraries](https://github.com/Its2Pawan/rattle-libraries)
+- RattleHub (unofficial registry): [its2pawan.github.io/rattlehub](https://its2pawan.github.io/rattlehub/)
+- HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
+- Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
+
+## License
+
+MIT. Author: Its2Pawan. Unofficial, not affiliated with Anthropic or Lavalink.

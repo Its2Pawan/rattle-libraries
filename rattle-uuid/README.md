@@ -1,9 +1,13 @@
-# rattle-uuid
+# rattle-uuid — UUID v4 Generator, Parser & Validator for Rattle / Rust (RFC 9562, std only)
 
-![Rust](https://img.shields.io/badge/language-Rust--dialect-orange)
-![Deps](https://img.shields.io/badge/dependencies-none-brightgreen)
-![UUID](https://img.shields.io/badge/format-UUID%20v4-blue)
+![Language](https://img.shields.io/badge/language-Rust%20%2F%20Rattle-orange)
+![Dependencies](https://img.shields.io/badge/dependencies-std%20only%2C%20zero%20crates-green)
+![Tests](https://img.shields.io/badge/tests-15%20passed%20(rustc)-brightgreen)
+![Rattle](https://img.shields.io/badge/Rattle-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-blue)
 ![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
+> **Search description:** Dependency-free UUID library for the Rattle language and plain Rust: 16-byte Uuid type, version-4 construction from caller-supplied random bytes, strict hyphenated/simple/braced/URN parsing, validation, nil UUID and lowercase formatting. Pure byte/string logic, no I/O.
 
 UUID values (RFC 9562, formerly RFC 4122) for
 [Rattle](https://github.com/anthropics/rattle) programs: a 16-byte
@@ -24,6 +28,22 @@ and the test suite (15 tests) passes under
 `rustc 1.75 --edition 2021`. Rattle is a research preview and its
 compiler was not available in the build environment, so no claim of
 Rattle verification is made.
+
+## Install
+
+```bash
+# RattleHub (unofficial community registry CLI):
+npx -y github:Its2Pawan/rattlehub install rattle-uuid
+
+# Or straight from the monorepo installer:
+npx -y github:Its2Pawan/rattle-libraries install --lib rattle-uuid
+```
+
+> Honest note: there is **no official `rattle install rattle-uuid` command yet** —
+> Rattle has no official package registry. RattleHub is an unofficial,
+> community-run index by Its2Pawan, not affiliated with Anthropic.
+> Bazel target: `@rattle_libraries//rattle-uuid:rattle-uuid` (see `BUILD.bazel`;
+> not yet built with the Rattle toolchain).
 
 ## Features
 
@@ -138,3 +158,34 @@ rattle_library(
   the canonical positions, no partial/short forms.
 - No serde or other serialization support (zero external crates);
   store the 16 bytes or the hyphenated string.
+
+## Keywords
+
+rattle, rust, uuid, uuid v4, guid, rfc 9562, uuid parser, uuid validator, nil uuid, unique id, std only, zero dependencies
+
+## FAQ
+
+**Q: Where does the randomness come from?**
+A: From the caller: `Uuid::new_v4(random)` takes 16 bytes and forces the version/variant bits. This library never gathers entropy itself — feed it a real CSPRNG in production.
+
+**Q: Is the seeded generator safe for tokens?**
+A: No. `SeededUuidGenerator` (splitmix64 + xorshift64*) is deterministic for tests/fixtures and is not cryptographically secure — never use it for tokens or anything security-sensitive.
+
+**Q: Which UUID versions and text forms are supported?**
+A: Only v4 generation (no v1/v3/v5/v6/v7/v8 generators), but UUIDs of any version can be parsed/stored/inspected. Parsing is strict: hyphenated, simple, braced and URN forms; whitespace or misplaced hyphens are rejected.
+
+**Q: Is it verified with the Rattle compiler?**
+A: No. Logic tested with rustc 1.75 (15 tests, std only); not yet compiled/verified with the Rattle compiler.
+
+## Links — Its2Pawan
+
+- Author: **Its2Pawan** — GitHub: https://github.com/Its2Pawan
+- HQ: https://its2pawan.github.io/its2pawan-hq/
+- Portfolio: https://its2pawan.us.ci
+- RattleHub (unofficial registry): https://github.com/Its2Pawan/rattlehub
+- Rattle Libraries monorepo: https://github.com/Its2Pawan/rattle-libraries
+- Rattle language (upstream, Anthropic): https://github.com/anthropics/rattle
+
+> Unofficial community project by Its2Pawan — not affiliated with,
+> endorsed by, or supported by Anthropic, Discord, or Redis.
+> Logic tested with rustc; not yet verified with the Rattle compiler.

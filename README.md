@@ -6,6 +6,8 @@
 ![Version](https://img.shields.io/badge/version-0.3.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+![Libraries](https://img.shields.io/badge/libraries-15-informational)
+![Tests](https://img.shields.io/badge/tests-362%20passing%20(rustc)-brightgreen)
 
 New libraries for the [Rattle language](https://github.com/anthropics/rattle)
 (Anthropic's Rust-like, dependently-typed, verified systems language — a
@@ -54,6 +56,18 @@ Add this repo as a Bazel module dependency with `git_override` (or
 `BUILD.bazel` examples are in [docs/INSTALL.md](docs/INSTALL.md). This
 route is **not yet verified with the Rattle compiler** — see the honest
 status below.
+
+**Prerequisites on Debian/Ubuntu (apt):** there is no apt, npm, or PyPI
+package for Rattle Libraries itself. `apt` only installs the tools the
+routes above need, and distro versions can be older than required, so
+check them:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-pip rustc nodejs
+node --version     # 18+ needed for the npx route
+python3 --version  # 3.9+ needed for the pip route
+```
 
 ## Honest status — read this first
 
@@ -166,6 +180,51 @@ still have to be written, and IO code will be `#[unconfined]`.
 - `rattle-discord` never stores or logs your bot token; examples use the
   placeholder `YOUR_BOT_TOKEN`. Keep real tokens out of source code.
 
+## FAQ
+
+### How do I install Rattle Libraries?
+
+Use `npx -y github:Its2Pawan/rattle-libraries install` (Node.js 18+) or
+`pip install git+https://github.com/Its2Pawan/rattle-libraries` followed by
+`rattle-libs install` (Python 3.9+). Both install straight from GitHub;
+there is no apt, npm, or PyPI package and no `rattle install` command yet.
+See [docs/INSTALL.md](docs/INSTALL.md) for the Bazel route too.
+
+### Is Rattle Libraries official, or affiliated with Anthropic?
+
+No. It is an unofficial community project by Its2Pawan, not affiliated
+with, endorsed by, or supported by Anthropic. Rattle itself is an
+Anthropic research preview.
+
+### Are these libraries verified with the Rattle compiler?
+
+Not yet. The logic is tested with plain `rustc --test` — 362 tests across
+15 libraries, std only — but nothing has been compiled or verified with
+the Rattle compiler. Do not use this in production.
+
+### Does rattle-tls give me working TLS / HTTPS / WSS?
+
+No. TLS is design-only: an interface, an always-erroring placeholder, and
+an FFI backend design (rustls shims preferred, OpenSSL alternative). A
+real Discord connection needs that backend first, because Discord only
+speaks `https://` and `wss://`.
+
+### What libraries are included for a Discord music bot?
+
+`rattle-discord`, `rattle-discord-commands`, `rattle-websocket`,
+`rattle-http`, `rattle-json`, `rattle-lavalink`, and `rattle-queue` cover
+the protocol and queue logic, with `rattle-config` and `rattle-logging`
+for bot configuration and logs. Voice (Opus/UDP encryption) is not
+included.
+
+## Keywords
+
+Rattle language libraries, Discord bot libraries for Rattle, JSON parser,
+HTTP/1.1 client logic, WebSocket RFC 6455, Lavalink v4 client, music queue,
+Redis RESP2 protocol, SHA-256 checksum, UUID v4, LRU cache with TTL, retry
+with exponential backoff, `.env` config parser, structured logging, and
+Bazel `rattle_library` targets — written in Rattle's Rust dialect, std only.
+
 ## Author / Links
 
 Made by **Its2Pawan**:
@@ -173,6 +232,7 @@ Made by **Its2Pawan**:
 - GitHub: [github.com/Its2Pawan](https://github.com/Its2Pawan)
 - HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
 - Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
+- RattleHub: [its2pawan.github.io/rattlehub](https://its2pawan.github.io/rattlehub/)
 - Sponsor: [github.com/sponsors/ALLAY-XD-20](https://github.com/sponsors/ALLAY-XD-20)
 
 Unofficial, not affiliated with Anthropic.

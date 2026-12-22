@@ -1,9 +1,13 @@
-# rattle-retry
+# rattle-retry — Exponential Backoff, Jitter & Retry Policy for Rattle / Rust (std only)
 
 ![Language](https://img.shields.io/badge/language-Rust%20%2F%20Rattle-orange)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Dependencies](https://img.shields.io/badge/dependencies-std%20only%2C%20zero%20crates-green)
+![Tests](https://img.shields.io/badge/tests-24%20passed%20(rustc)-brightgreen)
+![Rattle](https://img.shields.io/badge/Rattle-not%20yet%20verified-yellow)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-research%20preview-yellow)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
+> **Search description:** Dependency-free retry policy calculator for the Rattle language and plain Rust: exponential backoff with cap, deterministic seeded jitter, transient/permanent/rate-limited error classification, Retry-After support, deadline checks and worst-case wait estimates. It never sleeps — the caller owns timing.
 
 A dependency-free retry policy calculator for
 [Rattle](https://github.com/anthropics/rattle) (the Rust-like verified
@@ -38,6 +42,22 @@ It is a pure policy calculator plus a decision function:
 
 The **caller sleeps** (`std::thread::sleep`, an async timer, a job
 scheduler — whatever fits) and supplies `elapsed_ms` from its own clock.
+
+## Install
+
+```bash
+# RattleHub (unofficial community registry CLI):
+npx -y github:Its2Pawan/rattlehub install rattle-retry
+
+# Or straight from the monorepo installer:
+npx -y github:Its2Pawan/rattle-libraries install --lib rattle-retry
+```
+
+> Honest note: there is **no official `rattle install rattle-retry` command yet** —
+> Rattle has no official package registry. RattleHub is an unofficial,
+> community-run index by Its2Pawan, not affiliated with Anthropic.
+> Bazel target: `@rattle_libraries//rattle-retry:rattle-retry` (see `BUILD.bazel`;
+> not yet built with the Rattle toolchain).
 
 ## Features
 
@@ -148,3 +168,34 @@ Status above).
 ## License
 
 MIT
+
+## Keywords
+
+rattle, rust, retry, exponential backoff, jitter, retry-after, rate limit, deadline, resilience, http retry, std only, zero dependencies
+
+## FAQ
+
+**Q: Does rattle-retry sleep or re-run my operation?**
+A: No. It never sleeps, spawns threads, reads a clock, or does I/O. `decide(...)` / `delay_for_attempt(n)` tell the caller whether to retry and after how many ms; the caller sleeps and re-runs. There is no `retry(|| ...)` executor helper.
+
+**Q: Is the jitter random?**
+A: It is deterministic seeded jitter (SplitMix64): same seed + same attempt = same delay on every run/machine, which makes tests reproducible. Give different clients/operations different seeds so they do not retry in lockstep. It is not a cryptographic random source.
+
+**Q: How are HTTP errors classified?**
+A: `ErrorKind::from_http_status` maps 429 → rate-limited (server `Retry-After` overrides backoff, even above the cap), 408/5xx → transient, everything else → permanent (never retried). Deadline and attempt budget still apply.
+
+**Q: Is it verified with the Rattle compiler?**
+A: No. Logic tested with rustc 1.75 (24 tests, std only); not yet compiled/verified with the Rattle compiler.
+
+## Links — Its2Pawan
+
+- Author: **Its2Pawan** — GitHub: https://github.com/Its2Pawan
+- HQ: https://its2pawan.github.io/its2pawan-hq/
+- Portfolio: https://its2pawan.us.ci
+- RattleHub (unofficial registry): https://github.com/Its2Pawan/rattlehub
+- Rattle Libraries monorepo: https://github.com/Its2Pawan/rattle-libraries
+- Rattle language (upstream, Anthropic): https://github.com/anthropics/rattle
+
+> Unofficial community project by Its2Pawan — not affiliated with,
+> endorsed by, or supported by Anthropic, Discord, or Redis.
+> Logic tested with rustc; not yet verified with the Rattle compiler.

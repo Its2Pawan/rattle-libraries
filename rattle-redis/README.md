@@ -1,9 +1,13 @@
-# rattle-redis
+# rattle-redis — Redis RESP2 Protocol Encoder & Parser for Rattle / Rust (std only)
 
 ![Language](https://img.shields.io/badge/language-Rust%20%2F%20Rattle-orange)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Dependencies](https://img.shields.io/badge/dependencies-std%20only%2C%20zero%20crates-green)
+![Tests](https://img.shields.io/badge/tests-26%20passed%20(rustc)-brightgreen)
+![Rattle](https://img.shields.io/badge/Rattle-not%20yet%20verified-yellow)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-research%20preview-yellow)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
+> **Search description:** RESP2 protocol logic for Redis in the Rattle language and plain Rust: binary-safe command encoder (PING/GET/SET/AUTH builders) and an incremental response parser with pipelining support. Protocol only — no connection, no TLS, no client, and not tested against a live Redis server.
 
 RESP2 protocol logic for Redis, for
 [Rattle](https://github.com/anthropics/rattle) (the Rust-like verified
@@ -28,6 +32,22 @@ against a live Redis server; the tests use hand-written RESP2 wire bytes.
 Some functions carry Rattle-style `requires:` / `ensures:` lines in their
 doc comments. Those are documentation only: they are **not** proved by
 rustc and have **not** been verified by the Rattle compiler.
+
+## Install
+
+```bash
+# RattleHub (unofficial community registry CLI):
+npx -y github:Its2Pawan/rattlehub install rattle-redis
+
+# Or straight from the monorepo installer:
+npx -y github:Its2Pawan/rattle-libraries install --lib rattle-redis
+```
+
+> Honest note: there is **no official `rattle install rattle-redis` command yet** —
+> Rattle has no official package registry. RattleHub is an unofficial,
+> community-run index by Its2Pawan, not affiliated with Anthropic.
+> Bazel target: `@rattle_libraries//rattle-redis:rattle-redis` (see `BUILD.bazel`;
+> not yet built with the Rattle toolchain).
 
 ## What this is / is not
 
@@ -129,3 +149,34 @@ Status above).
 ## License
 
 MIT
+
+## Keywords
+
+rattle, rust, redis, resp2, redis protocol, redis client, command encoder, response parser, pipelining, std only, zero dependencies
+
+## FAQ
+
+**Q: Does rattle-redis connect to a Redis server?**
+A: No — protocol only, no live server. There is no TCP connection, TLS, pooling, reconnection or client API; the caller owns the socket, writes the encoded bytes, and feeds received bytes to `parse(...)`. It has not been tested against a live Redis server; tests use hand-written RESP2 wire bytes.
+
+**Q: Is RESP3 supported?**
+A: No, RESP2 only. RESP3 types (maps, sets, doubles, …) are rejected as `InvalidPrefix`. Nil bulk (`$-1`), nil array (`*-1`), nested arrays and binary-safe bulk payloads are supported.
+
+**Q: How do I handle replies arriving in pieces?**
+A: `parse(bytes)` returns `Ok(None)` for incomplete input (read more and retry), `Ok(Some((value, consumed)))` for a complete reply — any tail after `consumed` is the next pipelined reply — and `Err(..)` for invalid RESP2, after which the stream is desynchronised and the connection should be dropped.
+
+**Q: Is AUTH safe to log?**
+A: No. `auth()` / `auth_user()` return bytes containing the password — never log or print them, and load the password from your secret store.
+
+## Links — Its2Pawan
+
+- Author: **Its2Pawan** — GitHub: https://github.com/Its2Pawan
+- HQ: https://its2pawan.github.io/its2pawan-hq/
+- Portfolio: https://its2pawan.us.ci
+- RattleHub (unofficial registry): https://github.com/Its2Pawan/rattlehub
+- Rattle Libraries monorepo: https://github.com/Its2Pawan/rattle-libraries
+- Rattle language (upstream, Anthropic): https://github.com/anthropics/rattle
+
+> Unofficial community project by Its2Pawan — not affiliated with,
+> endorsed by, or supported by Anthropic, Discord, or Redis.
+> Logic tested with rustc; not yet verified with the Rattle compiler.

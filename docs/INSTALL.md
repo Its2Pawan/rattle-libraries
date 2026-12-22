@@ -1,12 +1,26 @@
 # Installing Rattle Libraries
 
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Libraries](https://img.shields.io/badge/libraries-15-informational)
+![Tests](https://img.shields.io/badge/tests-362%20passing%20(rustc)-brightgreen)
+![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
 Libraries for the [Rattle language](https://github.com/anthropics/rattle)
 (Anthropic's Rust-like, dependently-typed, verified systems language — a
 research preview): `rattle-json`, `rattle-http`, `rattle-websocket`,
 `rattle-discord`, `rattle-tls` (design only, no TLS implementation),
-`rattle-lavalink`, `rattle-queue`, `rattle-config`, and `rattle-logging`.
+`rattle-lavalink`, `rattle-queue`, `rattle-config`, `rattle-logging`,
+`rattle-sha256`, `rattle-uuid`, `rattle-cache`, `rattle-retry`,
+`rattle-redis`, and `rattle-discord-commands` — 15 libraries in total,
+with 362 tests passing under `rustc`.
 
 By **Its2Pawan** — https://github.com/Its2Pawan · License: MIT
+
+> **Unofficial, not affiliated with Anthropic.** Rattle Libraries is a
+> community project by Its2Pawan; it is not affiliated with, endorsed by,
+> or supported by Anthropic, and there is no official Rattle registry.
 
 ## Honest status — read this first
 
@@ -38,7 +52,8 @@ Routes 1 and 2 vendor the source into your project; route 3 keeps it
 as an external Bazel dependency. All three give you the same folders:
 `rattle-json/`, `rattle-http/`, `rattle-websocket/`, `rattle-discord/`,
 `rattle-tls/`, `rattle-lavalink/`, `rattle-queue/`, `rattle-config/`,
-`rattle-logging/`, each with `src/lib.rs`, a `BUILD.bazel`, a README, and
+`rattle-logging/`, `rattle-sha256/`, `rattle-uuid/`, `rattle-cache/`,
+`rattle-retry/`, `rattle-redis/`, `rattle-discord-commands/`, each with `src/lib.rs`, a `BUILD.bazel`, a README, and
 (except TLS) an `examples/basic.rs`.
 
 ## Route 1: npx (Node.js)
@@ -46,7 +61,7 @@ as an external Bazel dependency. All three give you the same folders:
 Requires Node.js 18 or newer. The package is installed from GitHub:
 
 ```bash
-# Install all nine libraries into ./rattle-libraries/
+# Install all 15 libraries into ./rattle-libraries/
 npx -y github:Its2Pawan/rattle-libraries install
 
 # Install into a specific project directory
@@ -78,7 +93,7 @@ That provides a `rattle-libs` command with the same interface as the
 npx route:
 
 ```bash
-# Install all nine libraries into ./rattle-libraries/
+# Install all 15 libraries into ./rattle-libraries/
 rattle-libs install
 
 # Install into a specific project directory, subset, overwrite
@@ -138,7 +153,7 @@ In your project's `MODULE.bazel`:
 ```python
 module(
     name = "my_bot",
-    version = "0.2.0",
+    version = "0.1.0",
 )
 
 # Rattle itself: no registry, point at your checkout of the rattle/
@@ -150,7 +165,7 @@ local_path_override(
 )
 
 # Rattle Libraries, pinned to an exact commit.
-bazel_dep(name = "rattle_libraries", version = "0.2.0")
+bazel_dep(name = "rattle_libraries", version = "0.3.0")
 git_override(
     module_name = "rattle_libraries",
     remote = "https://github.com/Its2Pawan/rattle-libraries.git",
@@ -174,7 +189,7 @@ git clone https://github.com/Its2Pawan/rattle-libraries.git
 ```python
 module(
     name = "my_bot",
-    version = "0.2.0",
+    version = "0.1.0",
 )
 
 bazel_dep(name = "rattle")
@@ -183,7 +198,7 @@ local_path_override(
     path = "../rattle/rattle",  # adjust to your checkout layout
 )
 
-bazel_dep(name = "rattle_libraries", version = "0.2.0")
+bazel_dep(name = "rattle_libraries", version = "0.3.0")
 local_path_override(
     module_name = "rattle_libraries",
     path = "../rattle-libraries",
@@ -275,6 +290,113 @@ deps = [
   dependency: **Bazel / git** with `git_override`.
 - Hacking on the libraries themselves: **Bazel / git** with
   `local_path_override`, or clone and run `./run-tests.sh`.
+
+## Prerequisites with apt (Debian/Ubuntu)
+
+There is no apt package for Rattle Libraries, and the npx/pip routes
+install from GitHub, not from npm or PyPI. `apt` is only for prerequisites:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-pip rustc nodejs
+node --version     # 18+ needed for the npx route; distro versions can be older
+python3 --version  # 3.9+ needed for the pip route
+```
+
+Quick reference for both installer routes:
+
+```bash
+# npx route (Node.js 18+; installs straight from GitHub, not npm)
+npx -y github:Its2Pawan/rattle-libraries install
+
+# pip route (Python 3.9+; installs straight from GitHub, not PyPI)
+pip install git+https://github.com/Its2Pawan/rattle-libraries
+rattle-libs install
+```
+
+There is **no apt, npm, or PyPI package** for Rattle Libraries, and no
+`rattle install` command — Rattle has no official package registry yet.
+On Debian/Ubuntu, `apt` is only for the prerequisites, for example:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-pip rustc nodejs
+node --version   # must be 18+ for the npx route; distro versions can be older
+python3 --version  # must be 3.9+ for the pip route
+```
+
+## The 15 libraries
+
+| Library | Purpose | Tests (rustc) |
+|---|---|---|
+| `rattle-json` | JSON parser + serializer | 28 |
+| `rattle-http` | HTTP/1.1 request builder + response parser | 33 |
+| `rattle-websocket` | RFC 6455 WebSocket frames + handshake | 33 |
+| `rattle-discord` | Discord gateway/REST protocol logic | 23 |
+| `rattle-tls` | TLS interface + FFI design (**design-only, no implementation**) | 9 |
+| `rattle-lavalink` | Lavalink v4 client protocol logic | 28 |
+| `rattle-queue` | Music queue: loop, shuffle, history, autoplay | 29 |
+| `rattle-config` | `.env` parser + typed config getters | 31 |
+| `rattle-logging` | Leveled logger, plain/JSON formats | 30 |
+| `rattle-sha256` | SHA-256 one-shot + streaming (integrity only) | 12 |
+| `rattle-uuid` | UUID v4 generation, parse, validate | 15 |
+| `rattle-cache` | LRU cache with per-entry TTL + stats | 18 |
+| `rattle-retry` | Retry policy, backoff, jitter, deadline | 24 |
+| `rattle-redis` | Redis RESP2 encoder + response parser | 26 |
+| `rattle-discord-commands` | Discord slash-command payload builders | 23 |
+| **Total** | **15 libraries** | **362** |
+
+All 362 tests pass with plain `rustc --test` (std only, zero external
+crates). That is **rustc-tested, not Rattle-compiler verified**: nothing
+here has been compiled or verified with the Rattle compiler yet, and
+`rattle-tls` is design-only.
+
+## Keywords
+
+Rattle language libraries, Discord bot libraries for Rattle, JSON parser,
+HTTP/1.1 client logic, WebSocket RFC 6455, Lavalink v4 client, music queue,
+Redis RESP2 protocol, SHA-256 checksum, UUID v4, LRU cache with TTL, retry
+with exponential backoff, `.env` config parser, structured logging, and
+Bazel `rattle_library` targets — written in Rattle's Rust dialect, std only.
+
+## FAQ
+
+### How do I install Rattle Libraries with npx or pip?
+
+Run `npx -y github:Its2Pawan/rattle-libraries install` with Node.js 18+,
+or `pip install git+https://github.com/Its2Pawan/rattle-libraries` and
+then `rattle-libs install` with Python 3.9+. Both copy the library
+folders into `./rattle-libraries/`.
+
+### Is there an apt, npm, or PyPI package for Rattle Libraries?
+
+No. There is no apt, npm, or PyPI package and no `rattle install`
+command, because Rattle has no official package registry yet. On
+Debian/Ubuntu, use `apt` only for prerequisites such as Node.js, Python,
+git, and rustc.
+
+### Are the installed libraries verified with the Rattle compiler?
+
+No — they are rustc-tested (362 tests, std only), not Rattle-compiler
+verified. The Bazel route is prepared from Rattle's guide but unverified
+end to end.
+
+### Can I connect to Discord after installing?
+
+Not yet. `rattle-tls` is design-only, so there is no working TLS for
+Discord's `https://` REST API or `wss://` gateway until the FFI backend
+in the design document is built.
+
+## Links — more from Its2Pawan
+
+- RattleHub (unofficial Rattle package index): [its2pawan.github.io/rattlehub](https://its2pawan.github.io/rattlehub/)
+- Its2Pawan HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
+- GitHub: [github.com/Its2Pawan](https://github.com/Its2Pawan)
+- Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
+
+> **Unofficial disclaimer:** Rattle Libraries is a community project by
+> Its2Pawan. It is not affiliated with, endorsed by, or supported by
+> Anthropic, and it is not an official Rattle package registry.
 
 ## License
 

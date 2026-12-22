@@ -1,9 +1,13 @@
-# rattle-cache
+# rattle-cache — LRU Cache with TTL & Stats for Rattle / Rust (std only, zero crates)
 
 ![Language](https://img.shields.io/badge/language-Rust%20%2F%20Rattle-orange)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Dependencies](https://img.shields.io/badge/dependencies-std%20only%2C%20zero%20crates-green)
+![Tests](https://img.shields.io/badge/tests-18%20passed%20(rustc)-brightgreen)
+![Rattle](https://img.shields.io/badge/Rattle-not%20yet%20verified-yellow)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-research%20preview-yellow)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
+> **Search description:** Dependency-free generic LRU cache with optional per-entry TTL for the Rattle language and plain Rust: get/peek promotion rules, lazy expiry, hit/miss/eviction/expiration stats and caller-supplied time for fully deterministic behaviour. No clock, no threads, no I/O.
 
 A dependency-free generic LRU cache with optional per-entry TTL for
 [Rattle](https://github.com/anthropics/rattle) (the Rust-like verified
@@ -26,6 +30,22 @@ compiler — that step has not been done.
 Some functions carry Rattle-style `requires:` / `ensures:` lines in their
 doc comments. Those are documentation only: they are **not** proved by
 rustc and have **not** been verified by the Rattle compiler.
+
+## Install
+
+```bash
+# RattleHub (unofficial community registry CLI):
+npx -y github:Its2Pawan/rattlehub install rattle-cache
+
+# Or straight from the monorepo installer:
+npx -y github:Its2Pawan/rattle-libraries install --lib rattle-cache
+```
+
+> Honest note: there is **no official `rattle install rattle-cache` command yet** —
+> Rattle has no official package registry. RattleHub is an unofficial,
+> community-run index by Its2Pawan, not affiliated with Anthropic.
+> Bazel target: `@rattle_libraries//rattle-cache:rattle-cache` (see `BUILD.bazel`;
+> not yet built with the Rattle toolchain).
 
 ## Features
 
@@ -130,3 +150,34 @@ Status above).
 ## License
 
 MIT
+
+## Keywords
+
+rattle, rust, cache, lru cache, ttl cache, in-memory cache, eviction, hit ratio, std only, zero dependencies, discord bot
+
+## FAQ
+
+**Q: Does the cache read the clock or run a background thread?**
+A: No. Every time-aware call takes `now_ms: u64` from the caller, and expiry is lazy (on access or `prune_expired`). That makes behaviour deterministic and easy to test.
+
+**Q: How fast is lookup?**
+A: Storage is a `Vec` in LRU→MRU order, so lookup is O(n) — fine for small/medium caches. For a huge hot cache use a hash-indexed implementation. It is also not thread-safe by itself; wrap in `Mutex`/`RwLock` if shared.
+
+**Q: What happens at the TTL boundary or capacity 0?**
+A: An entry put at `t` with TTL `d` is live while `now < t + d` and expired at `now == t + d` (TTL 0 expires immediately). Capacity 0 stores nothing and every lookup misses.
+
+**Q: Is it verified with the Rattle compiler?**
+A: No. Logic tested with rustc 1.75 (18 tests, std only); not yet compiled/verified with the Rattle compiler, and any `requires:`/`ensures:` doc lines are documentation only, not proofs.
+
+## Links — Its2Pawan
+
+- Author: **Its2Pawan** — GitHub: https://github.com/Its2Pawan
+- HQ: https://its2pawan.github.io/its2pawan-hq/
+- Portfolio: https://its2pawan.us.ci
+- RattleHub (unofficial registry): https://github.com/Its2Pawan/rattlehub
+- Rattle Libraries monorepo: https://github.com/Its2Pawan/rattle-libraries
+- Rattle language (upstream, Anthropic): https://github.com/anthropics/rattle
+
+> Unofficial community project by Its2Pawan — not affiliated with,
+> endorsed by, or supported by Anthropic, Discord, or Redis.
+> Logic tested with rustc; not yet verified with the Rattle compiler.

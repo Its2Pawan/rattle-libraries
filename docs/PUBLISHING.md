@@ -1,5 +1,12 @@
 # Publishing a Rattle Package
 
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Libraries](https://img.shields.io/badge/libraries-15-informational)
+![Tests](https://img.shields.io/badge/tests-362%20passing%20(rustc)-brightgreen)
+![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
 How to publish a library for the [Rattle language](https://github.com/anthropics/rattle)
 (Anthropic's Rust-like, dependently-typed, verified systems language — a
 research preview) so other people can find and install it.
@@ -13,10 +20,13 @@ research preview) so other people can find and install it.
 > registry index points at it. Nothing is uploaded to Anthropic, npm, or
 > PyPI by this process.
 
-The nine libraries in this repo (`rattle-json`, `rattle-http`,
+The fifteen libraries in this repo (`rattle-json`, `rattle-http`,
 `rattle-websocket`, `rattle-discord`, `rattle-tls`, `rattle-lavalink`,
-`rattle-queue`, `rattle-config`, `rattle-logging`, all at v0.2.0) are the
-reference examples. Copy their layout: `src/lib.rs`, `examples/basic.rs`,
+`rattle-queue`, `rattle-config`, `rattle-logging`, `rattle-sha256`,
+`rattle-uuid`, `rattle-cache`, `rattle-retry`, `rattle-redis`, and
+`rattle-discord-commands`, at v0.3.0, 362 rustc tests in total) are the
+reference examples. They are rustc-tested, not Rattle-compiler verified,
+and `rattle-tls` is design-only. Copy their layout: `src/lib.rs`, `examples/basic.rs`,
 `README.md`, `BUILD.bazel`.
 
 ---
@@ -130,8 +140,9 @@ python3 hash_package.py ./rattle-json
 
 (Or use the registry's own tool:
 `node scripts/hash-package.js <folder>` — same method, same output.
-The example above is the real current hash of `rattle-json` v0.2.0 in
-this repo, and it matches the value in the registry `index.json`.)
+The example above was the hash of `rattle-json` as published at v0.2.0,
+matching the registry `index.json` entry at that time. Recompute it for
+the current folder contents before publishing — do not copy it blindly.)
 
 Recompute after **any** file change in the folder, and update the index
 entry in the same PR as the version bump.
@@ -139,8 +150,8 @@ entry in the same PR as the version bump.
 ## 4. Index entry format
 
 One object per package in the `packages` array of
-`rattle-registry/index.json`. Exact example (the real `rattle-json`
-entry):
+`rattle-registry/index.json`. Example (the `rattle-json` entry as
+published at v0.2.0; bump the version and checksum for a new release):
 
 ```json
 {
@@ -244,6 +255,106 @@ against a Rattle checkout. If any route fails, fix it and update the
 entry; do not leave a broken install command in the index. If a route
 is genuinely unavailable, set it to `null` instead of guessing a
 command.
+
+---
+
+## Install commands to put in your README
+
+Give users commands that actually work today, and say plainly that there
+is no apt, npm, or PyPI package and no official registry:
+
+```bash
+# npx route (Node.js 18+; installs straight from GitHub, not npm)
+npx -y github:Its2Pawan/rattle-libraries install
+
+# pip route (Python 3.9+; installs straight from GitHub, not PyPI)
+pip install git+https://github.com/Its2Pawan/rattle-libraries
+rattle-libs install
+```
+
+There is **no apt, npm, or PyPI package** for Rattle Libraries, and no
+`rattle install` command — Rattle has no official package registry yet.
+On Debian/Ubuntu, `apt` is only for the prerequisites, for example:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-pip rustc nodejs
+node --version   # must be 18+ for the npx route; distro versions can be older
+python3 --version  # must be 3.9+ for the pip route
+```
+
+## The 15 reference libraries
+
+| Library | Purpose | Tests (rustc) |
+|---|---|---|
+| `rattle-json` | JSON parser + serializer | 28 |
+| `rattle-http` | HTTP/1.1 request builder + response parser | 33 |
+| `rattle-websocket` | RFC 6455 WebSocket frames + handshake | 33 |
+| `rattle-discord` | Discord gateway/REST protocol logic | 23 |
+| `rattle-tls` | TLS interface + FFI design (**design-only, no implementation**) | 9 |
+| `rattle-lavalink` | Lavalink v4 client protocol logic | 28 |
+| `rattle-queue` | Music queue: loop, shuffle, history, autoplay | 29 |
+| `rattle-config` | `.env` parser + typed config getters | 31 |
+| `rattle-logging` | Leveled logger, plain/JSON formats | 30 |
+| `rattle-sha256` | SHA-256 one-shot + streaming (integrity only) | 12 |
+| `rattle-uuid` | UUID v4 generation, parse, validate | 15 |
+| `rattle-cache` | LRU cache with per-entry TTL + stats | 18 |
+| `rattle-retry` | Retry policy, backoff, jitter, deadline | 24 |
+| `rattle-redis` | Redis RESP2 encoder + response parser | 26 |
+| `rattle-discord-commands` | Discord slash-command payload builders | 23 |
+| **Total** | **15 libraries** | **362** |
+
+All 362 tests pass with plain `rustc --test` (std only, zero external
+crates). That is **rustc-tested, not Rattle-compiler verified**: nothing
+here has been compiled or verified with the Rattle compiler yet, and
+`rattle-tls` is design-only.
+
+## Keywords
+
+Rattle language libraries, Discord bot libraries for Rattle, JSON parser,
+HTTP/1.1 client logic, WebSocket RFC 6455, Lavalink v4 client, music queue,
+Redis RESP2 protocol, SHA-256 checksum, UUID v4, LRU cache with TTL, retry
+with exponential backoff, `.env` config parser, structured logging, and
+Bazel `rattle_library` targets — written in Rattle's Rust dialect, std only.
+
+## FAQ
+
+### How do I publish a package for the Rattle language?
+
+Put the code in a public GitHub repo with `src/lib.rs`, a README with
+honest status and working install commands, a `BUILD.bazel`, and passing
+tests, then open a pull request adding one entry to the unofficial
+RattleHub registry index with the real test count and checksum.
+
+### Is RattleHub the official Rattle package registry?
+
+No. RattleHub is an unofficial, community-run index by Its2Pawan, not
+affiliated with, endorsed by, or operated by Anthropic. Rattle has no
+official package registry yet.
+
+### Should I publish to apt, npm, or PyPI?
+
+There is no apt, npm, or PyPI package for Rattle Libraries; the npx and
+pip installers pull straight from GitHub. On Debian/Ubuntu, `apt` is
+only for prerequisites. Do not invent a registry or package name that
+does not exist.
+
+### Can I label my package "verified" if rustc tests pass?
+
+No. Passing `rustc --test` means rustc-tested, not Rattle-compiler
+verified. Use the honest status labels in this guide, and label
+design-only work such as `rattle-tls` as design-only.
+
+## Links — more from Its2Pawan
+
+- RattleHub (unofficial Rattle package index): [its2pawan.github.io/rattlehub](https://its2pawan.github.io/rattlehub/)
+- Its2Pawan HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
+- GitHub: [github.com/Its2Pawan](https://github.com/Its2Pawan)
+- Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
+
+> **Unofficial disclaimer:** Rattle Libraries is a community project by
+> Its2Pawan. It is not affiliated with, endorsed by, or supported by
+> Anthropic, and it is not an official Rattle package registry.
 
 ---
 

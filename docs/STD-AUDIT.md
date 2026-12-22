@@ -1,8 +1,22 @@
 # Rattle std / guide / skills audit (Worker 1/5)
 
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Libraries](https://img.shields.io/badge/libraries-15-informational)
+![Tests](https://img.shields.io/badge/tests-362%20passing%20(rustc)-brightgreen)
+![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
+
 Date: 2026-12-22. Source: local checkout `rattle-language/repo` (commit 3237c14 as given by coordinator).
 Method: plain text reading only. No script was executed, and **nothing here is verified with the
 Rattle compiler** — no Bazel build, no `bazel run …​.dev`, no proof check was run for this audit.
+
+> **Unofficial, not affiliated with Anthropic.** This audit covers the
+> unofficial rattle-libraries community project by Its2Pawan. The audit
+> below is a dated snapshot (it examined the first five libraries in
+> detail); the current-state appendix at the end records where the
+> project stands now — 15 libraries, 362 rustc tests, still not
+> Rattle-compiler verified, with `rattle-tls` design-only.
 
 ## 1. Skills in the repo
 
@@ -222,3 +236,107 @@ Five named sub-minions ran as **named roles with memory files**, not real third-
 (nesting limit + tight RAM): `StdAudit-SkillSana`, `StdAudit-GuideGita`, `StdAudit-ExampleEla`,
 `StdAudit-StdMapMira`, `StdAudit-LibAlignVeer` — memories preserved at
 `~/workspace/minions/<name>/MEMORY.md`, never to be deleted.
+
+---
+
+## Appendix: current state (added 2026-12-22, SEO pass)
+
+The audit above was written when five libraries existed and must be read
+as that snapshot — the ten libraries added since were **not** covered by
+this audit. The project now has 15 libraries with 362 tests passing
+under plain `rustc --test` (std only). Nothing has been compiled or
+verified with the Rattle compiler, and `rattle-tls` remains design-only
+(interface plus FFI backend plan, no TLS implementation).
+
+### How to install the libraries today
+
+```bash
+# npx route (Node.js 18+; installs straight from GitHub, not npm)
+npx -y github:Its2Pawan/rattle-libraries install
+
+# pip route (Python 3.9+; installs straight from GitHub, not PyPI)
+pip install git+https://github.com/Its2Pawan/rattle-libraries
+rattle-libs install
+```
+
+There is **no apt, npm, or PyPI package** for Rattle Libraries, and no
+`rattle install` command — Rattle has no official package registry yet.
+On Debian/Ubuntu, `apt` is only for the prerequisites, for example:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-pip rustc nodejs
+node --version   # must be 18+ for the npx route; distro versions can be older
+python3 --version  # must be 3.9+ for the pip route
+```
+
+### The 15 libraries now
+
+| Library | Purpose | Tests (rustc) |
+|---|---|---|
+| `rattle-json` | JSON parser + serializer | 28 |
+| `rattle-http` | HTTP/1.1 request builder + response parser | 33 |
+| `rattle-websocket` | RFC 6455 WebSocket frames + handshake | 33 |
+| `rattle-discord` | Discord gateway/REST protocol logic | 23 |
+| `rattle-tls` | TLS interface + FFI design (**design-only, no implementation**) | 9 |
+| `rattle-lavalink` | Lavalink v4 client protocol logic | 28 |
+| `rattle-queue` | Music queue: loop, shuffle, history, autoplay | 29 |
+| `rattle-config` | `.env` parser + typed config getters | 31 |
+| `rattle-logging` | Leveled logger, plain/JSON formats | 30 |
+| `rattle-sha256` | SHA-256 one-shot + streaming (integrity only) | 12 |
+| `rattle-uuid` | UUID v4 generation, parse, validate | 15 |
+| `rattle-cache` | LRU cache with per-entry TTL + stats | 18 |
+| `rattle-retry` | Retry policy, backoff, jitter, deadline | 24 |
+| `rattle-redis` | Redis RESP2 encoder + response parser | 26 |
+| `rattle-discord-commands` | Discord slash-command payload builders | 23 |
+| **Total** | **15 libraries** | **362** |
+
+All 362 tests pass with plain `rustc --test` (std only, zero external
+crates). That is **rustc-tested, not Rattle-compiler verified**: nothing
+here has been compiled or verified with the Rattle compiler yet, and
+`rattle-tls` is design-only.
+
+## Keywords
+
+Rattle language libraries, Discord bot libraries for Rattle, JSON parser,
+HTTP/1.1 client logic, WebSocket RFC 6455, Lavalink v4 client, music queue,
+Redis RESP2 protocol, SHA-256 checksum, UUID v4, LRU cache with TTL, retry
+with exponential backoff, `.env` config parser, structured logging, and
+Bazel `rattle_library` targets — written in Rattle's Rust dialect, std only.
+
+## FAQ
+
+### What does this Rattle std audit cover?
+
+It records what Rattle's standard library, guide, and bundled skills
+contained when read on 2026-12-22, and how the first five libraries
+aligned with the guide. It is plain text reading only — no Rattle
+compiler, Bazel build, or proof check was run for the audit.
+
+### Does Rattle's standard library have JSON, HTTP, WebSocket, or TLS?
+
+No. Std provides TCP/UDP sockets, threads, and files, but no JSON, HTTP,
+WebSocket, or TLS — that gap is why rattle-libraries exists. TLS is
+still design-only here, so no real `https://`/`wss://` connection works
+yet.
+
+### Are the 15 libraries verified with the Rattle compiler?
+
+No. They are rustc-tested (362 tests), not Rattle-compiler verified, and
+the ten libraries added after this audit were not part of its scope.
+
+### Is this an official Anthropic audit?
+
+No. It is an unofficial community audit by Its2Pawan, not affiliated
+with, endorsed by, or supported by Anthropic.
+
+## Links — more from Its2Pawan
+
+- RattleHub (unofficial Rattle package index): [its2pawan.github.io/rattlehub](https://its2pawan.github.io/rattlehub/)
+- Its2Pawan HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
+- GitHub: [github.com/Its2Pawan](https://github.com/Its2Pawan)
+- Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
+
+> **Unofficial disclaimer:** Rattle Libraries is a community project by
+> Its2Pawan. It is not affiliated with, endorsed by, or supported by
+> Anthropic, and it is not an official Rattle package registry.

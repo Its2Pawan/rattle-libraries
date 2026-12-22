@@ -1,62 +1,43 @@
-# rattle-queue
+# Music Queue Library for the Rattle Language — rattle-queue
 
-![Language](https://img.shields.io/badge/language-Rust%20%2F%20Rattle-orange)
+![Language](https://img.shields.io/badge/language-Rattle%20%2F%20Rust-orange)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Tests](https://img.shields.io/badge/tests-29%20passing%20(rustc)-brightgreen)
+![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Status](https://img.shields.io/badge/status-research%20preview-yellow)
+![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
 
-A dependency-free music queue core for
-[Rattle](https://github.com/anthropics/rattle) (the Rust-like verified
-language, currently a research preview), built as the playback-queue logic
-for the Noor music bot. Pure logic only: no audio decoding, no network, no
-Discord — the bot owns playback and calls `next()` / `skip()` /
-`previous()` when a track ends or a user acts.
+**rattle-queue is a dependency-free music playback queue core for the Rattle language — loop modes, seeded deterministic shuffle/unshuffle, history, autoplay queue, and duration/progress formatting, std-only with zero external crates.**
 
-**Author:** Its2Pawan
+By **Its2Pawan** · Part of [Rattle Libraries](https://github.com/Its2Pawan/rattle-libraries), unofficial libraries for [Rattle](https://github.com/anthropics/rattle). Built as the playback-queue logic for the Noor music bot: pure logic only, no audio decoding, network or Discord — your bot owns playback and calls `next()` / `skip()` / `previous()`.
 
-## Status — read this first
+> **Unofficial, not affiliated with Anthropic.** Logic tested with `rustc` (plain Rust, std only, 29 tests); **not yet compiled or verified with the Rattle compiler.** Any `requires:`/`ensures:` lines in doc comments are documentation only, not proved.
 
-> Logic tested with rustc (plain Rust, std only); not yet
-> compiled/verified with the Rattle compiler.
+## Install rattle-queue
 
-The code is written in a plain-Rust subset (std only, **zero external
-crates**) so it compiles and its test suite runs with `rustc` 1.75 today.
-No claim is made that it has been compiled or verified by the Rattle
-compiler — that step has not been done.
+```bash
+# RattleHub (unofficial registry — one-time setup: https://its2pawan.github.io/rattlehub/)
+rattle install rattle-queue
 
-Some functions carry Rattle-style `requires:` / `ensures:` lines in their
-doc comments. Those are documentation only: they are **not** proved by
-rustc and have **not** been verified by the Rattle compiler.
+# Or with npx (Node 18+, straight from GitHub — not published on npm)
+npx -y github:Its2Pawan/rattle-libraries install ./my-project --lib rattle-queue
+
+# Or with pip (Python 3.9+, straight from GitHub — not published on PyPI)
+pip install git+https://github.com/Its2Pawan/rattle-libraries
+rattle-libs install ./my-project --lib rattle-queue
+```
 
 ## Features
 
-- `Track`: title, author, `duration_ms` (`None` = live stream), URI,
-  requester, and `Source` (YouTube / Spotify / SoundCloud / Bandcamp /
-  Local / `Other(name)`)
-- Queue operations: `add`, `add_next` (play next), `remove(index)`,
-  `move_track(from, to)`, `clear`, `len` / `is_empty`, `peek` / `peek_at`
-- Playback state: `current()`, `next()`, `skip()`, `previous()`, `stop()`
-- Loop modes: `Off`, `Track` (repeat current; `skip` breaks out), `Queue`
-  (finished track goes to the back; `skip` still re-queues)
-- History with a configurable limit (default 50, oldest entries dropped,
-  `0` keeps nothing); `previous()` walks history backwards and pushes the
-  current track back to the front of the queue
-- Deterministic seeded shuffle (own SplitMix64 PRNG + Fisher–Yates, no
-  crates): same seed + same queue = same order, every run.
-  `unshuffle()` restores the original order — tracks removed while shuffled
-  stay removed, tracks added while shuffled are appended at the end
-- Autoplay flag plus a separate related-track placeholder queue
-  (`add_autoplay`): consumed only when the main queue runs out *and*
-  autoplay is enabled. This library does not fetch related tracks itself;
-  the caller supplies them
-- Duration formatting: `m:ss`, `h:mm:ss`, and `LIVE` for streams
-- Text progress bar: `[=====>--------------] 0:42 / 3:45 (18%)`, clamped at
-  100%, live tracks render `[--------------------] 12:34 / LIVE`
-- Queue page listing with page size, page clamping and total duration:
-  `Queue — page 1/2 • 12 tracks • total 41:07`
-- Now-playing text with progress bar
+- `Track`: title, author, `duration_ms` (`None` = live stream), URI, requester, `Source` (YouTube / Spotify / SoundCloud / Bandcamp / Local / `Other`)
+- Queue ops: `add`, `add_next`, `remove`, `move_track`, `clear`, `len`/`is_empty`, `peek`/`peek_at`; playback: `current`, `next`, `skip`, `previous`, `stop`
+- Loop modes `Off` / `Track` / `Queue` with correct skip behaviour
+- History with configurable limit (default 50); `previous()` walks back and re-queues the current track at the front
+- Deterministic seeded shuffle (SplitMix64 + Fisher–Yates): same seed + same queue = same order; `unshuffle()` restores original order
+- Autoplay flag + related-track placeholder queue (`add_autoplay`) — caller supplies tracks, nothing is fetched
+- Duration formatting (`m:ss`, `h:mm:ss`, `LIVE`), text progress bar, queue page listing, now-playing text
 
-## API examples
+## Usage — music queue with loop and shuffle
 
 ```rust
 use rattle_queue::{LoopMode, Queue, Source, Track};
@@ -71,55 +52,44 @@ assert_eq!(queue.peek().unwrap().title, "Lo-fi Radio");
 assert_eq!(queue.next().unwrap().duration_text(), "LIVE");
 
 queue.set_loop_mode(LoopMode::Queue);
-queue.shuffle(42);          // deterministic for this seed
-queue.unshuffle();          // original order restored
+queue.shuffle(42);    // deterministic for this seed
+queue.unshuffle();    // original order restored
 println!("{}", queue.queue_page(1, 10));
 println!("{}", queue.now_playing_text(42_000, 20));
 ```
 
-See [`examples/basic.rs`](examples/basic.rs) for a runnable program.
+See [`examples/basic.rs`](examples/basic.rs). Notes: `clear()`/`len()` cover upcoming tracks only; live tracks count as 0 in duration sums; shuffle randomness is not for cryptography.
 
-## Build / test (plain rustc, no Cargo)
+## Build and test
 
 ```sh
-cd rattle-queue
-rustc --edition 2021 --test src/lib.rs -o /tmp/rattle-queue-test
-/tmp/rattle-queue-test
-
-# Example:
-rustc --edition 2021 --crate-type rlib --crate-name rattle_queue src/lib.rs -o /tmp/librattle_queue.rlib
-rustc --edition 2021 examples/basic.rs --extern rattle_queue=/tmp/librattle_queue.rlib -o /tmp/rattle-queue-basic
-/tmp/rattle-queue-basic
+rustc --edition 2021 --test src/lib.rs -o /tmp/rattle-queue-test && /tmp/rattle-queue-test
 ```
 
-## Build (Rattle / Bazel)
+`BUILD.bazel` declares a `rattle_library` target named `rattle-queue` depending only on `@rattle//library/std`.
 
-`BUILD.bazel` declares the library with the Rattle rule:
+## FAQ — music bot queue in Rattle
 
-```python
-load("@rattle//bazel:rules.bzl", "rattle_library")
+**How do I add a song queue to a Rattle music bot?** Install rattle-queue, `add()` tracks, and call `next()` when a track ends; pair it with rattle-lavalink for actual playback and rattle-discord for commands.
 
-rattle_library(
-    name = "rattle-queue",
-    srcs = ["src/lib.rs"],
-    deps = ["@rattle//library/std"],
-    visibility = ["//visibility:public"],
-)
-```
+**How do loop and shuffle work?** `LoopMode::Track` repeats the current song (skip breaks out), `LoopMode::Queue` re-queues finished tracks; `shuffle(seed)` is deterministic and `unshuffle()` restores the original order.
 
-This Bazel target has not been built with the Rattle toolchain yet (see
-Status above).
+**Does autoplay fetch related songs?** No — it is a placeholder queue. Your bot supplies related tracks via `add_autoplay`; they play only when the main queue empties and autoplay is on.
 
-## Notes / limitations
+**Is rattle-queue verified by the Rattle compiler?** No — `rustc`-tested logic (29 tests, std only). Unofficial, not affiliated with Anthropic.
 
-- `clear()` clears upcoming tracks only; current track, history and the
-  autoplay queue are kept (`clear_history()` / `clear_autoplay()` exist).
-- `len()` counts upcoming tracks only, not current/history/autoplay.
-- Live tracks count as 0 in queue/total duration sums.
-- Shuffle randomness is SplitMix64 with modulo reduction — fine for a music
-  queue, not suitable for cryptography or gambling.
-- Autoplay is a placeholder queue: no related-track fetching is included.
+## Keywords
+
+`rattle-queue`, music queue Rattle language, Discord music bot queue Rust, loop mode shuffle unshuffle, now playing progress bar, Lavalink queue, Noor music bot, Rattle libraries, Its2Pawan, RattleHub
+
+## Author and links
+
+- Author: **Its2Pawan** — [github.com/Its2Pawan](https://github.com/Its2Pawan)
+- Source: [github.com/Its2Pawan/rattle-libraries](https://github.com/Its2Pawan/rattle-libraries)
+- RattleHub (unofficial registry): [its2pawan.github.io/rattlehub](https://its2pawan.github.io/rattlehub/)
+- HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
+- Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
 
 ## License
 
-MIT
+MIT. Author: Its2Pawan. Unofficial, not affiliated with Anthropic.

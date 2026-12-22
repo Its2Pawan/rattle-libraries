@@ -11,7 +11,7 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Run library tests (126)
-        run: ./run-tests.sh
+        run: bash ./run-tests.sh
       - name: Test npx installer
         run: |
           node bin/cli.js list

@@ -15,6 +15,10 @@ JSON, HTTP, WebSocket, or TLS.
 
 By **Its2Pawan** — https://github.com/Its2Pawan
 
+> **Unofficial, not affiliated with Anthropic.** This is a community
+> project by Its2Pawan; it is not affiliated with, endorsed by, or
+> supported by Anthropic.
+
 ## Install (v0.3.0)
 
 Rattle has no package registry yet, so there is no `rattle install`
@@ -161,6 +165,17 @@ still have to be written, and IO code will be `#[unconfined]`.
   the handshake. Never use it for security.
 - `rattle-discord` never stores or logs your bot token; examples use the
   placeholder `YOUR_BOT_TOKEN`. Keep real tokens out of source code.
+
+## Author / Links
+
+Made by **Its2Pawan**:
+
+- GitHub: [github.com/Its2Pawan](https://github.com/Its2Pawan)
+- HQ: [its2pawan.github.io/its2pawan-hq](https://its2pawan.github.io/its2pawan-hq/)
+- Portfolio: [its2pawan.us.ci](https://its2pawan.us.ci)
+- Sponsor: [github.com/sponsors/ALLAY-XD-20](https://github.com/sponsors/ALLAY-XD-20)
+
+Unofficial, not affiliated with Anthropic.
 
 ## License
 

@@ -1,1 +1,41 @@
-{"author":"Its2Pawan","bin":{"rattle-libs":"bin/cli.js"},"description":"Libraries for the Rattle language: JSON, HTTP, WebSocket, Discord protocol logic, and a TLS interface/design (logic tested with rustc, not yet Rattle-compiler verified).","engines":{"node":">=18"},"files":["bin","rattle-json","rattle-http","rattle-websocket","rattle-discord","rattle-tls","run-tests.sh","README.md"],"keywords":["rattle","json","http","websocket","discord","tls","rust"],"license":"MIT","name":"rattle-libraries","repository":"github:Its2Pawan/rattle-libraries","version":"0.1.0"}
+{
+  "author": "Its2Pawan",
+  "bin": {
+    "rattle-libs": "bin/cli.js"
+  },
+  "description": "Libraries for the Rattle language: JSON, HTTP, WebSocket, Discord protocol, Lavalink client, music queue, config, logging, and a TLS interface/design (logic tested with rustc, not yet Rattle-compiler verified).",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "rattle-json",
+    "rattle-http",
+    "rattle-websocket",
+    "rattle-discord",
+    "rattle-tls",
+    "rattle-lavalink",
+    "rattle-queue",
+    "rattle-config",
+    "rattle-logging",
+    "run-tests.sh",
+    "README.md"
+  ],
+  "keywords": [
+    "rattle",
+    "json",
+    "http",
+    "websocket",
+    "discord",
+    "lavalink",
+    "queue",
+    "config",
+    "logging",
+    "tls",
+    "rust"
+  ],
+  "license": "MIT",
+  "name": "rattle-libraries",
+  "repository": "github:Its2Pawan/rattle-libraries",
+  "version": "0.2.0"
+}

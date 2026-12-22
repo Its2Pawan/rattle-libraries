@@ -3,7 +3,7 @@
 ![Rattle](https://img.shields.io/badge/language-Rattle%20(Rust%20dialect)-orange)
 ![Status](https://img.shields.io/badge/status-logic%20tested%20with%20rustc-blue)
 ![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
 
@@ -15,7 +15,7 @@ JSON, HTTP, WebSocket, or TLS.
 
 By **Its2Pawan** — https://github.com/Its2Pawan
 
-## Install (v0.1.0)
+## Install (v0.2.0)
 
 Rattle has no package registry yet, so there is no `rattle install`
 command. These libraries are not published on npm or PyPI either. Instead,
@@ -78,8 +78,12 @@ status below.
 | [rattle-websocket](rattle-websocket/) | RFC 6455 frame encode/decode (client masking, fragmentation, ping/pong/close, 126/127 lengths), handshake accept key, own SHA-1 + Base64 (handshake only, not security crypto) | 33 pass | No |
 | [rattle-discord](rattle-discord/) | Discord protocol logic: gateway opcodes/intents, Identify/Heartbeat/Resume payloads, event envelope parser, REST request builder, rate-limit tracker, snowflakes, message/embed builders | 23 pass | No |
 | [rattle-tls](rattle-tls/) | **Design only.** `TlsStream` trait, config, hostname validation, FFI backend plan. No TLS implementation | 9 pass (interface) | No |
+| [rattle-lavalink](rattle-lavalink/) | Lavalink v4 client protocol logic: REST paths, loadtracks parser, player update payloads, WebSocket event parser, reconnect backoff | 28 pass | No |
+| [rattle-queue](rattle-queue/) | Music queue core: loop modes, seeded deterministic shuffle/unshuffle, history, autoplay, duration/progress formatting | 29 pass | No |
+| [rattle-config](rattle-config/) | .env parser with expansion, typed getters with defaults/errors, secret masking for logs | 31 pass | No |
+| [rattle-logging](rattle-logging/) | Leveled logger core: hand-written civil-date timestamps, plain/JSON formats, ANSI colors, ring buffer | 30 pass | No |
 
-Total: **126 tests passing** with rustc 1.75, std only.
+Total: **244 tests passing** with rustc 1.75, std only.
 
 ## How a Discord bot would fit together
 

@@ -3,7 +3,8 @@
 Libraries for the [Rattle language](https://github.com/anthropics/rattle)
 (Anthropic's Rust-like, dependently-typed, verified systems language — a
 research preview): `rattle-json`, `rattle-http`, `rattle-websocket`,
-`rattle-discord`, and `rattle-tls` (design only, no TLS implementation).
+`rattle-discord`, `rattle-tls` (design only, no TLS implementation),
+`rattle-lavalink`, `rattle-queue`, `rattle-config`, and `rattle-logging`.
 
 By **Its2Pawan** — https://github.com/Its2Pawan · License: MIT
 
@@ -36,7 +37,8 @@ There are three ways to get the libraries:
 Routes 1 and 2 vendor the source into your project; route 3 keeps it
 as an external Bazel dependency. All three give you the same folders:
 `rattle-json/`, `rattle-http/`, `rattle-websocket/`, `rattle-discord/`,
-`rattle-tls/`, each with `src/lib.rs`, a `BUILD.bazel`, a README, and
+`rattle-tls/`, `rattle-lavalink/`, `rattle-queue/`, `rattle-config/`,
+`rattle-logging/`, each with `src/lib.rs`, a `BUILD.bazel`, a README, and
 (except TLS) an `examples/basic.rs`.
 
 ## Route 1: npx (Node.js)
@@ -44,7 +46,7 @@ as an external Bazel dependency. All three give you the same folders:
 Requires Node.js 18 or newer. The package is installed from GitHub:
 
 ```bash
-# Install all five libraries into ./rattle-libraries/
+# Install all nine libraries into ./rattle-libraries/
 npx -y github:Its2Pawan/rattle-libraries install
 
 # Install into a specific project directory
@@ -76,7 +78,7 @@ That provides a `rattle-libs` command with the same interface as the
 npx route:
 
 ```bash
-# Install all five libraries into ./rattle-libraries/
+# Install all nine libraries into ./rattle-libraries/
 rattle-libs install
 
 # Install into a specific project directory, subset, overwrite
@@ -136,7 +138,7 @@ In your project's `MODULE.bazel`:
 ```python
 module(
     name = "my_bot",
-    version = "0.1.0",
+    version = "0.2.0",
 )
 
 # Rattle itself: no registry, point at your checkout of the rattle/
@@ -148,7 +150,7 @@ local_path_override(
 )
 
 # Rattle Libraries, pinned to an exact commit.
-bazel_dep(name = "rattle_libraries", version = "0.1.0")
+bazel_dep(name = "rattle_libraries", version = "0.2.0")
 git_override(
     module_name = "rattle_libraries",
     remote = "https://github.com/Its2Pawan/rattle-libraries.git",
@@ -172,7 +174,7 @@ git clone https://github.com/Its2Pawan/rattle-libraries.git
 ```python
 module(
     name = "my_bot",
-    version = "0.1.0",
+    version = "0.2.0",
 )
 
 bazel_dep(name = "rattle")
@@ -181,7 +183,7 @@ local_path_override(
     path = "../rattle/rattle",  # adjust to your checkout layout
 )
 
-bazel_dep(name = "rattle_libraries", version = "0.1.0")
+bazel_dep(name = "rattle_libraries", version = "0.2.0")
 local_path_override(
     module_name = "rattle_libraries",
     path = "../rattle-libraries",
@@ -206,6 +208,10 @@ rattle_binary(
         "@rattle_libraries//rattle-discord:rattle-discord",
         # Design only: interface + FFI backend plan, no TLS implementation.
         "@rattle_libraries//rattle-tls:rattle-tls",
+        "@rattle_libraries//rattle-lavalink:rattle-lavalink",
+        "@rattle_libraries//rattle-queue:rattle-queue",
+        "@rattle_libraries//rattle-config:rattle-config",
+        "@rattle_libraries//rattle-logging:rattle-logging",
     ],
 )
 ```
@@ -230,20 +236,20 @@ such builds carry no guarantees.
 
 ### Known blockers in the current BUILD files
 
-Found by comparing this repository's `BUILD.bazel` files against the
-Rattle guide / `tests/outside` example; fix before expecting a Bazel
-build to pass:
+Checked against the full anthropics/rattle source (guide, examples,
+std layout — see `docs/STD-AUDIT.md`):
 
-- `rattle-websocket/BUILD.bazel` and `rattle-discord/BUILD.bazel`
-  load the rule from `@rattle//library:defs.bzl`, which does not exist
-  in the Rattle tree. The guide and example load from
-  `@rattle//bazel:rules.bzl` (as `rattle-json` and `rattle-http`
-  already do).
-- `rattle-tls/BUILD.bazel` has no `load(...)` line at all.
-- Every library passes `srcs = ["src/lib.rs"]`; whether
-  `rattle_library` accepts a `srcs` attribute (the guide's example
-  passes only `name` and `deps` and relies on the conventional
-  `src/lib.rt` / `.rs` root) is **unverified**.
+- Every library loads `rattle_library` from `@rattle//bazel:rules.bzl`,
+  matching the guide. (Earlier wrong load paths were fixed in v0.1.0.)
+- Every library passes `srcs = ["src/lib.rs"]` and `visibility`;
+  whether `rattle_library` accepts those attributes (the guide's
+  example passes only `name` and `deps`) is **unverified** — the
+  Rattle compiler cannot be built in this environment.
+- Hyphenated target names (`rattle-json`) vs the guide's single-word
+  examples: generated module naming is **unverified**.
+- No `specs/`/`proofs/` folders or contracts yet: zero functional
+  verification. IO code will need `#[unconfined]` (std sockets are
+  unconfined-only, including drop).
 
 ### Vendored variant (installer + Bazel)
 

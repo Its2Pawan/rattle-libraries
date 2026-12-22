@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const ROOT = path.resolve(__dirname, '..');
 const LIBRARIES = [
   { name: 'rattle-json', tests: 28, desc: 'Full JSON parser + serializer (order-preserved objects, escapes, surrogate pairs, pretty printing)' },
@@ -14,6 +14,10 @@ const LIBRARIES = [
   { name: 'rattle-websocket', tests: 33, desc: 'RFC 6455 WebSocket frames + handshake (own SHA-1/Base64 for handshake only)' },
   { name: 'rattle-discord', tests: 23, desc: 'Discord protocol logic: gateway payloads, REST builder, rate limits, embeds, snowflakes' },
   { name: 'rattle-tls', tests: 9, desc: 'Design only: TlsStream trait, config, hostname validation, FFI backend plan (no TLS implementation)' },
+  { name: 'rattle-lavalink', tests: 28, desc: 'Lavalink v4 client protocol: REST paths, loadtracks/player payloads, WS events, reconnect backoff' },
+  { name: 'rattle-queue', tests: 29, desc: 'Music queue core: loop modes, seeded shuffle, history, autoplay, progress formatting' },
+  { name: 'rattle-config', tests: 31, desc: '.env parser, typed getters, secret masking for logs' },
+  { name: 'rattle-logging', tests: 30, desc: 'Leveled logger core: civil-date timestamps, plain/JSON formats, ring buffer' },
 ];
 const LIB_NAMES = LIBRARIES.map((l) => l.name);
 const EXCLUDE = new Set(['node_modules', '__pycache__', '.git']);
@@ -130,7 +134,7 @@ function cmdList() {
   for (const l of LIBRARIES) {
     console.log(`${l.name} (${l.tests} tests) — ${l.desc}`);
   }
-  console.log('Total: 126 tests (rustc; not yet Rattle-compiler verified). Note: rattle-tls is design-only.');
+  console.log('Total: 244 tests (rustc; not yet Rattle-compiler verified). Note: rattle-tls is design-only.');
 }
 
 function cmdTest() {

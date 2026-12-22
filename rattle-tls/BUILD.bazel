@@ -3,6 +3,8 @@
 # OpenSSL FFI fallback). Contains no TLS/crypto code; every operation
 # returns Error::NotImplemented. See DESIGN.md.
 
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
 rattle_library(
     name = "rattle-tls",
     srcs = ["src/lib.rs"],

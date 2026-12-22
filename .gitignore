@@ -1,0 +1,20 @@
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Build output
+dist/
+build/
+*.tgz
+
+# OS
+.DS_Store
+
+# Bundled library data — must be committed, never ignored
+!rattle_libs/data/
+!rattle_libs/data/**

@@ -1,0 +1,23 @@
+"""Rattle Libraries: JSON, HTTP, WebSocket, Discord protocol logic, TLS design.
+
+This file makes the repository a Bazel module so other Bazel modules can
+depend on it with git_override / local_path_override (there is no package
+registry for Rattle libraries). See docs/INSTALL.md.
+
+Not yet verified with the Rattle compiler: the library logic is tested
+with plain rustc, and no Bazel build of this module has been run yet.
+"""
+
+module(
+    name = "rattle_libraries",
+    version = "0.1.0",
+)
+
+# The library BUILD.bazel files load rattle_library from
+# "@rattle//bazel:rules.bzl" and depend on "@rattle//library/std", so this
+# module declares that dependency. Upstream Rattle declares
+# module(name = "rattle") with no version and is not in any registry, so
+# the root module that consumes rattle_libraries must point "rattle" at a
+# real checkout with git_override or local_path_override (overrides are
+# only honored in the root module). See docs/INSTALL.md.
+bazel_dep(name = "rattle")

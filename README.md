@@ -3,6 +3,7 @@
 ![Rattle](https://img.shields.io/badge/language-Rattle%20(Rust%20dialect)-orange)
 ![Status](https://img.shields.io/badge/status-logic%20tested%20with%20rustc-blue)
 ![Rattle compiler](https://img.shields.io/badge/Rattle%20compiler-not%20yet%20verified-yellow)
+![Version](https://img.shields.io/badge/version-0.1.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Author](https://img.shields.io/badge/author-Its2Pawan-purple)
 
@@ -13,6 +14,42 @@ Rattle's standard library has TCP/UDP sockets, threads and files, but no
 JSON, HTTP, WebSocket, or TLS.
 
 By **Its2Pawan** — https://github.com/Its2Pawan
+
+## Install (v0.1.0)
+
+Rattle has no package registry yet, so there is no `rattle install`
+command. These libraries are not published on npm or PyPI either. Instead,
+three routes work today, all straight from GitHub:
+
+**1. npx (npm-style, needs Node 18+)**
+
+```bash
+npx -y github:Its2Pawan/rattle-libraries install
+```
+
+This copies the libraries into `./rattle-libraries/`. Options:
+`install [target-dir] [--lib rattle-json ...] [--force]`, plus
+`npx -y github:Its2Pawan/rattle-libraries list` and `... test`.
+
+**2. pip (needs Python 3.9+)**
+
+```bash
+pip install git+https://github.com/Its2Pawan/rattle-libraries
+rattle-libs install
+```
+
+The libraries are bundled inside the Python package, so `rattle-libs
+install [target-dir] [--lib ...] [--force]` and `rattle-libs list` work
+offline after installing.
+
+**3. Bazel / git (the native Rattle way)**
+
+Add this repo as a Bazel module dependency with `git_override` (or
+`local_path_override` for a local checkout) and depend on targets like
+`@rattle_libraries//rattle-json:rattle-json`. Full `MODULE.bazel` and
+`BUILD.bazel` examples are in [docs/INSTALL.md](docs/INSTALL.md). This
+route is **not yet verified with the Rattle compiler** — see the honest
+status below.
 
 ## Honest status — read this first
 

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rattle-libraries"
+version = "0.1.0"
+description = "Installer for the Rattle Libraries (JSON, HTTP, WebSocket, Discord, TLS design) by Its2Pawan — copies the bundled libraries into your project, fully offline."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+    { name = "Its2Pawan" },
+]
+dependencies = []
+
+[project.scripts]
+rattle-libs = "rattle_libs.cli:main"
+
+[tool.setuptools]
+packages = ["rattle_libs"]
+
+[tool.setuptools.package-data]
+rattle_libs = [
+    "data/*",
+    "data/*/*",
+    "data/*/*/*",
+    "data/*/*/*/*",
+]

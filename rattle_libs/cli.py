@@ -26,6 +26,10 @@ LIBRARIES = [
     ("rattle-websocket", "RFC 6455 WebSocket frame encode/decode + handshake"),
     ("rattle-discord", "Discord gateway/REST protocol logic (payloads, intents, rate limits)"),
     ("rattle-tls", "TLS interface + FFI backend design (design only, no implementation)"),
+    ("rattle-lavalink", "Lavalink v4 client protocol logic (REST, player payloads, WS events)"),
+    ("rattle-queue", "Music queue core (loop modes, seeded shuffle, history, autoplay)"),
+    ("rattle-config", ".env parser, typed getters, secret masking"),
+    ("rattle-logging", "Leveled logger core (timestamps, plain/JSON formats, ring buffer)"),
 ]
 
 LIBRARY_NAMES = [name for name, _ in LIBRARIES]
